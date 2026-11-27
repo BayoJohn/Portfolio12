@@ -239,7 +239,8 @@ def render_page(route, title, description, content, post=None):
     elif post and post.get("securityDesk"):
         active = "cybersecurity"
     root = "/" if missing else "../" * route.count("/") or "./"
-    seo = '<meta name="robots" content="noindex">' if missing else metadata(route, title, description, post)
+    seo_title = (post.get("seoTitle") or title) if post else title
+    seo = '<meta name="robots" content="noindex">' if missing else metadata(route, seo_title, description, post)
     if route == "search/":
         seo += '\n    <meta name="robots" content="noindex">'
     page_asset = "article" if post else "newsroom" if route == "blog/" else None
@@ -260,7 +261,7 @@ def render_page(route, title, description, content, post=None):
     else:
         styles = (stylesheet,) if stylesheet else ()
     return template("page").substitute(
-        root=root, title=escape(f"{title} | StackedByBayo" if route else f"StackedByBayo | {title}"),
+        root=root, title=escape(f"{seo_title} | StackedByBayo" if route else f"StackedByBayo | {title}"),
         description=escape(description),
         article_styles="".join(f'    <link rel="stylesheet" href="{root}assets/css/{name}.css">\n' for name in styles),
         article_script="".join(f'    <script src="{root}assets/js/{name}.js" defer></script>\n' for name in scripts),
@@ -978,8 +979,8 @@ def security_story(post, style, *, heading="h3"):
 def security_hub(posts, snapshot):
     by_url = {post["url"]: post for post in posts}
     articles = [post for post in posts if post.get("securityDesk")]
-    current = [post for post in articles if post.get("securityEventDate")]
-    current.sort(key=lambda post: (post["date"], post["securityEventDate"]), reverse=True)
+    current = [post for post in posts if post.get("securityEventDate") or post.get("editorialSection") == "cybersecurity"]
+    current.sort(key=lambda post: (post["date"], post.get("securityEventDate") or post["dateTime"]), reverse=True)
     slots = ("blog/hitachi-vantara-employee-breach-notice/", "blog/firefox-161-security-updates/",
              "blog/broadcom-vcenter-november-advisory/")
     selected = [by_url[url] for url in slots if url in by_url]
@@ -1315,14 +1316,22 @@ def home_edition(published):
                    key=lambda post: post.get("dateTime") or "", reverse=True)
     by_url = {post["url"]: post for post in posts}
 
-    def choose(urls, limit):
-        selected = dict.fromkeys([*urls, *(post["url"] for post in posts)])
-        return [by_url[url] for url in selected if url in by_url][:limit]
+    def placements(rank, defaults):
+        winners = {}
+        for post in sorted(published, key=lambda item: (item.get("publishedAt") or item["date"].isoformat(),
+                                                        item["url"]), reverse=True):
+            if post.get(rank):
+                winners.setdefault(post[rank], post)
+        placed = {post["url"] for post in winners.values()}
+        urls = dict.fromkeys([*defaults, *(post["url"] for post in posts)])
+        automatic = iter(by_url[url] for url in urls if url in by_url and url not in placed)
+        slots = (winners.get(rank) or next(automatic, None) for rank in range(1, 4))
+        return [post for post in slots if post]
 
-    leads = choose([config["lead"], *config["secondary"]], 3)
+    leads = placements("homeFeatureRank", [config["lead"], *config["secondary"]])
     featured_urls = {post["url"] for post in leads}
     latest = [post for post in posts if post["url"] not in featured_urls]
-    picks = choose(config["picks"], 3)
+    picks = placements("homePickRank", config["picks"])
 
     def topic_matches(post, tags):
         return bool(set(post.get("homeTopics", ())).intersection(tags))

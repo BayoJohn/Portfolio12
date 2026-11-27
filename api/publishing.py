@@ -13,10 +13,11 @@ from urllib.parse import parse_qs
 from uuid import uuid4
 
 from editorial.backend import Backend, MAX_IMAGE, ServiceError, now, optimize_image
-from editorial import views
+from editorial import account_views, views
 from scripts import build
 
 SESSION = "__Host-stacked-editor"
+READER_SESSION = "__Host-stacked-reader"
 ORIGIN = os.environ.get("EDITORIAL_ORIGIN", "https://stackedbybayo.site").rstrip("/")
 UUID = r"[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}"
 ARTICLE_PATH = re.compile(rf"/admin/articles/({UUID}|new)/(preview/|transition/|delete/)?")
@@ -42,38 +43,62 @@ def redirect(path, cookie=None):
     return respond(303, headers=headers)
 
 
-def session_cookie(token="", lifetime=0):
-    return f"{SESSION}={token}; Path=/; Max-Age={lifetime}; Secure; HttpOnly; SameSite=Strict"
+def session_cookie(token="", lifetime=0, *, name=SESSION):
+    return f"{name}={token}; Path=/; Max-Age={lifetime}; Secure; HttpOnly; SameSite=Strict"
 
 
 def digest(token):
     return sha256(token.encode("ascii")).hexdigest()
 
 
-def cookie_token(env):
+def cookie_token(env, name):
     try:
         jar = SimpleCookie(env.get("HTTP_COOKIE", ""))
-        if SESSION in jar and re.fullmatch(r"[A-Za-z0-9_-]{40,60}", jar[SESSION].value):
-            return jar[SESSION].value
+        if name in jar and re.fullmatch(r"[A-Za-z0-9_-]{40,60}", jar[name].value):
+            return jar[name].value
     except CookieError:
         pass
     return ""
 
 
-def admin_session(env, service):
-    token = cookie_token(env)
+def verified_session(env, service, name, purpose):
+    token = cookie_token(env, name)
     if not token:
-        return None
-    rows = service.table("sessions", query={"digest": "eq." + digest(token), "expires_at": "gt." + now().isoformat()})
-    if not rows or rows[0]["user_id"] not in service.admin_ids:
-        return None
+        return None, None
+    rows = service.table("sessions", query={
+        "digest": "eq." + digest(token), "purpose": "eq." + purpose, "expires_at": "gt." + now().isoformat(),
+    })
+    if not rows:
+        return None, None
     try:
-        profile = service.user(rows[0]["access_token"])
+        user = service.user(rows[0]["access_token"])
     except ServiceError as error:
         if error.status not in {400, 401, 403}:
             raise
-        return None
-    return rows[0] if profile.get("id") == rows[0]["user_id"] else None
+        return None, None
+    if user.get("id") != rows[0]["user_id"] or not user.get("email_confirmed_at"):
+        return None, None
+    return rows[0], user
+
+
+def admin_session(env, service):
+    session, user = verified_session(env, service, SESSION, "studio")
+    if user and user["id"] in service.admin_ids and service.role(user["id"], "administrator"):
+        return session
+    return None
+
+
+def start_session(service, session, *, name, purpose, path):
+    lifetime = min(int(session["expires_in"]), 3600)
+    if lifetime <= 0:
+        raise Rejected(503, "Sign-in is temporarily unavailable.")
+    token = token_urlsafe(32)
+    service.table("sessions", "DELETE", query={"expires_at": "lt." + now().isoformat()})
+    service.table("sessions", "POST", data={
+        "digest": digest(token), "user_id": session["user"]["id"], "purpose": purpose,
+        "access_token": session["access_token"], "expires_at": (now() + timedelta(seconds=lifetime)).isoformat(),
+    })
+    return redirect(path, session_cookie(token, lifetime, name=name))
 
 
 def fields(env):
@@ -111,22 +136,25 @@ def stored_post(row, *, preview=False):
     published = (row.get("published_at") or row["created_at"])[:10]
     updated = row["updated_at"][:10]
     image = row.get("image_key")
+    references = [{"label": "Original source", "url": row["source_url"]}] if row["source_url"] else []
+    references.extend(row.get("source_references", []))
     return {
-        "title": row["title"], "url": f'{row["collection"]}/{row["slug"]}/',
+        "editorialSection": category["section"], "title": row["title"], "url": f'{row["collection"]}/{row["slug"]}/',
         "excerpt": row["summary"], "body": row["body"], "author": row["author"],
         "category": category["name"], "categories": list(dict.fromkeys([category["section"], *row["tags"]])),
-        "date": date.fromisoformat(published), "dateTime": published,
+        "date": date.fromisoformat(published), "dateTime": published, "publishedAt": row.get("published_at"),
         "updatedTime": updated if updated > published else None,
         "articleType": row["article_type"], "seoDescription": row["seo_description"],
         "managed": True,
-        "sources": [{"label": "Original source", "url": row["source_url"]}] if row["source_url"] else [],
+        "sources": references, "seoTitle": row.get("seo_title"),
+        "homeFeatureRank": row.get("home_feature_rank"), "homePickRank": row.get("home_pick_rank"),
         "image": f'/{ "admin/" if preview else ""}media/{image}.webp' if image else "",
         "imageAlt": row["image_alt"], "imageCaption": row["image_caption"], "imageCredit": row["image_credit"],
     }
 
 
 def public_page(path, service):
-    if not re.fullmatch(r"/(?:(?:blog|academy|reviews)(?:/[a-z0-9-]+)?/?|(?:search|software)/?|sitemap\.xml)?", path):
+    if not re.fullmatch(r"/(?:(?:blog|academy|reviews)(?:/[a-z0-9-]+)?/?|(?:search|software|ai|cybersecurity)/?|sitemap\.xml)?", path):
         return respond(404, "Page not found", "text/plain; charset=utf-8")
     target = "sitemap.xml" if path == "/sitemap.xml" else path.strip("/") + "/" if path != "/" else ""
     collections = {name: list(posts) for name, posts in legacy_posts().items()}
@@ -183,19 +211,11 @@ def login(service, form):
         if error.status in {400, 401, 403, 422}:
             return respond(401, views.login("Sign-in failed. Check your administrator credentials."))
         raise
-    user_id = session.get("user", {}).get("id")
-    if user_id not in service.admin_ids:
+    user = session.get("user", {})
+    user_id = user.get("id")
+    if not user.get("email_confirmed_at") or user_id not in service.admin_ids or not service.role(user_id, "administrator"):
         return respond(401, views.login("Sign-in failed. Check your administrator credentials."))
-    lifetime = min(int(session["expires_in"]), 3600)
-    if lifetime <= 0:
-        raise Rejected(503, "Administrator sign-in is unavailable.")
-    token = token_urlsafe(32)
-    service.table("sessions", "DELETE", query={"expires_at": "lt." + now().isoformat()})
-    service.table("sessions", "POST", data={
-        "digest": digest(token), "user_id": user_id, "access_token": session["access_token"],
-        "expires_at": (now() + timedelta(seconds=lifetime)).isoformat(),
-    })
-    return redirect("/admin/", session_cookie(token, lifetime))
+    return start_session(service, session, name=SESSION, purpose="studio", path="/admin/")
 
 
 def save_article(service, form, existing, categories):
@@ -207,13 +227,29 @@ def save_article(service, form, existing, categories):
         row[name] = value.strip()
     if not SLUG.fullmatch(row["slug"]):
         raise ValueError("Use lowercase letters, numbers and single hyphens for the slug.")
-    if any(post["url"].split("/")[1] == row["slug"] for posts in legacy_posts().values() for post in posts):
+    if any((build.ROOT / "content" / name / (row["slug"] + ".md")).is_file() for name in build.COLLECTIONS):
         raise ValueError("An existing article already uses that slug.")
     kind = form.get("article_type", "")
     if kind and kind not in build.ARTICLE_TYPES:
         raise ValueError("Choose a valid article type.")
     if row["source_url"] and not build.web_url(row["source_url"]):
         raise ValueError("Use a complete HTTP or HTTPS source URL.")
+    references = []
+    for line in row.pop("sources").splitlines():
+        if not line.strip():
+            continue
+        label, _, url = (part.strip() for part in line.partition("|"))
+        if not label or len(label) > 180 or len(url) > 1500 or not build.web_url(url):
+            raise ValueError("Use a source label and a complete HTTP or HTTPS URL on each reference line.")
+        references.append({"label": label, "url": url})
+    if len(references) > 12:
+        raise ValueError("Add up to twelve additional sources.")
+    row["source_references"] = references
+    for key in ("home_feature_rank", "home_pick_rank"):
+        rank = form.get(key, "")
+        if rank not in {"", "1", "2", "3"}:
+            raise ValueError("Choose a valid homepage placement.")
+        row[key] = int(rank) if rank else None
     category = next((item for item in categories if item["id"] == form.get("category_id")), None)
     if not category:
         raise ValueError("Choose a valid category.")
@@ -311,7 +347,7 @@ def route_admin(path, method, env, service):
                                 .replace('href="../../', 'href="/').replace('src="../../', 'src="/'))
 
             build.article(post, row["collection"], [post], capture)
-            return respond(200, rendered[0], headers=[("X-Robots-Tag", "noindex, nofollow")])
+            return respond(200, rendered[0])
         if action == "transition/" and row and method == "POST":
             form = fields(env)
             target = form.get("status")
@@ -352,17 +388,153 @@ def route_admin(path, method, env, service):
                     article_id = save_article(service, form, row, categories)
                 except ValueError as error:
                     pending = {name: form[name] for name, *_ in views.FIELDS if name in form}
-                    pending.update(category_id=form.get("category_id"), article_type=form.get("article_type"))
+                    pending.update({key: form.get(key) for key in
+                                    ("category_id", "article_type", "home_feature_rank", "home_pick_rank")})
                     return respond(400, views.editor({**row, **pending}, categories, build.ARTICLE_TYPES, str(error)))
                 return redirect(f"/admin/articles/{article_id}/")
             return respond(200, views.editor(row, categories, build.ARTICLE_TYPES))
     raise Rejected(404, "Editorial page not found.")
 
 
+USERNAME = re.compile(r"[a-z][a-z0-9_]{2,29}")
+
+
+def account_credentials(form):
+    email = form.get("email", "").strip()
+    if len(email) > 254 or not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email):
+        raise ValueError("Enter a valid email address.")
+    return email
+
+
+def account_password(form, *, new=False):
+    password = form.get("password", "")
+    if new and (len(password) < 12 or len(password.encode()) > 72):
+        raise ValueError("Use at least 12 characters and at most 72 UTF-8 bytes.")
+    if not 1 <= len(password) <= 512 or "\x00" in password:
+        raise ValueError("Enter a valid password.")
+    return password
+
+
+def account_action(action, form, service):
+    page = account_views.page
+    sends_code = action in {"register", "resend", "forgot"}
+    try:
+        email = account_credentials(form)
+        if action == "sign-in":
+            session = service.login(email, account_password(form))
+            if not session.get("user", {}).get("email_confirmed_at"):
+                raise ServiceError(401)
+            return start_session(service, session, name=READER_SESSION, purpose="reader", path="/account/settings/")
+        if action == "register":
+            service.auth("signup", data={"email": email, "password": account_password(form, new=True)})
+        if action == "resend":
+            service.auth("resend", data={"email": email, "type": "signup"})
+        if action == "forgot":
+            service.auth("recover", data={"email": email})
+        if action in {"verify", "reset"}:
+            password = account_password(form, new=True) if action == "reset" else None
+            code = form.get("code", "")
+            if not re.fullmatch(r"[0-9]{6,8}", code):
+                raise ValueError("Enter the code from your email.")
+            session = service.auth("verify", data={
+                "email": email, "token": code, "type": "recovery" if password else "email",
+            })
+            if password:
+                service.table("sessions", "DELETE", query={"user_id": "eq." + session["user"]["id"]})
+                service.auth("user", method="PUT", token=session["access_token"], data={"password": password})
+                service.auth("logout?scope=global", token=session["access_token"])
+            return redirect("/account/sign-in/", session_cookie(name=READER_SESSION))
+    except ValueError as error:
+        return respond(400, page(action, str(error)))
+    except ServiceError as error:
+        if error.status == 429 and not sends_code:
+            return respond(429, page(action, "Too many attempts. Try again later."))
+        if error.status not in {400, 401, 403, 422, 429}:
+            raise
+        if not sends_code:
+            message = ("Sign-in failed. Check your credentials and verify your email." if action == "sign-in" else
+                       "The code or password was rejected. Check the details or request a new code.")
+            return respond(400 if action != "sign-in" else 401, page(action, message))
+    next_action = "reset" if action == "forgot" else "verify"
+    return respond(200, page(next_action, "If this request is available for the address, an email code will arrive shortly."))
+
+
+def edit_profile(service, session, user, profile, form):
+    data = {name: form.get(name, "").strip() for name, *_ in account_views.PROFILE_FIELDS}
+    try:
+        for name, label, limit, required in account_views.PROFILE_FIELDS:
+            if len(data[name]) > limit or "\x00" in data[name] or (required and not data[name]):
+                raise ValueError(f"Check the {label.lower()} field.")
+        if not USERNAME.fullmatch(data["username"]):
+            raise ValueError("Choose a valid public username.")
+        avatar = data["avatar_url"]
+        if avatar and not re.fullmatch(r"https://[a-zA-Z0-9.-]+(?::[0-9]{1,5})?(?:[/?#][^\s\\]*)?", avatar):
+            raise ValueError("Enter a direct HTTPS image URL.")
+        service.profile("user_id" if profile else None, user["id"], token=session["access_token"],
+                        method="PATCH" if profile else "POST", data=data)
+    except ValueError as error:
+        return respond(400, account_views.settings(user, data, str(error)))
+    except ServiceError as error:
+        if error.status == 409:
+            return respond(409, account_views.settings(user, data, "That username is unavailable or the profile changed."))
+        raise
+    return redirect("/account/settings/")
+
+
+def route_account(path, method, env, service):
+    action = path.removeprefix("/account/").strip("/")
+    if action == "status" and method == "GET":
+        if not service.accounts_ready:
+            return respond(200, '{"enabled":false}', "application/json")
+        _, user = verified_session(env, service, READER_SESSION, "reader")
+        return respond(200, '{"enabled":true,"signedIn":' + ("true" if user else "false") + '}', "application/json")
+    if not service.accounts_ready:
+        raise Rejected(404, "Page not found.")
+    if path.startswith("/members/"):
+        username = path.removeprefix("/members/").strip("/")
+        if method != "GET" or not USERNAME.fullmatch(username):
+            raise Rejected(404, "Profile not found.")
+        rows = service.profile("username", username)
+        if not rows:
+            raise Rejected(404, "Profile not found.")
+        return respond(200, account_views.public_profile(rows[0]))
+    if action in account_views.ACTIONS and action != "delete":
+        return account_action(action, fields(env), service) if method == "POST" else respond(200, account_views.page(action))
+    session, user = verified_session(env, service, READER_SESSION, "reader")
+    if not user:
+        return redirect("/account/sign-in/", session_cookie(name=READER_SESSION))
+    if action == "settings":
+        profiles = service.profile("user_id", user["id"], token=session["access_token"])
+        profile = profiles[0] if profiles else {}
+        return (edit_profile(service, session, user, profile, fields(env)) if method == "POST" else
+                respond(200, account_views.settings(user, profile)))
+    if action == "sign-out" and method == "POST":
+        service.table("sessions", "DELETE", query={"digest": "eq." + session["digest"]})
+        return redirect("/", session_cookie(name=READER_SESSION))
+    if action == "delete":
+        if user["id"] in service.admin_ids or service.role(user["id"], "administrator"):
+            raise Rejected(403, "Administrator accounts must be deprovisioned by the site owner.")
+        if method == "GET":
+            return respond(200, account_views.page(action))
+        try:
+            fresh = service.login(user["email"], account_password(fields(env)))
+            if fresh.get("user", {}).get("id") != user["id"]:
+                raise ServiceError(401)
+        except (ValueError, ServiceError) as error:
+            if isinstance(error, ServiceError) and error.status not in {400, 401, 403, 422}:
+                if error.status == 429:
+                    return respond(429, account_views.page(action, "Too many attempts. Try again later."))
+                raise
+            return respond(401, account_views.page(action, "Confirm your current password."))
+        service.delete_account(user["id"])
+        return redirect("/", session_cookie(name=READER_SESSION))
+    raise Rejected(404, "Page not found.")
+
+
 def route(env, path, method, service):
     private = path.startswith("/admin/")
     if method == "POST":
-        if not private:
+        if not private and not path.startswith("/account/"):
             raise Rejected(405, "Method not allowed.")
         if env.get("HTTP_ORIGIN") != ORIGIN:
             raise Rejected(403, "Submit this form from the publication’s own domain.")
@@ -383,6 +555,8 @@ def route(env, path, method, service):
         return respond(200, service.image(image_id), "image/webp")
     if private:
         return route_admin(path, method, env, service)
+    if path.startswith(("/account/", "/members/")):
+        return route_account(path, method, env, service)
     return public_page(path, service)
 
 
@@ -394,9 +568,9 @@ def app(env, start_response):
         options = parse_qs(env.get("QUERY_STRING", ""), keep_blank_values=True).get("route", [])
         path = options[0] if options else "-"
         path = "/" if path == "/" else path.rstrip("/") + ("" if path.endswith((".webp", ".xml")) else "/")
-    if (path == "/admin" or path.startswith("/admin/")) and not path.endswith(("/", ".webp")):
+    if path.partition("/")[2].partition("/")[0] in {"admin", "account", "members"} and not path.endswith(("/", ".webp")):
         path += "/"
-    private = path.startswith("/admin/")
+    private = path.startswith(("/admin/", "/account/", "/members/"))
     try:
         if method not in {"GET", "POST", "HEAD"}:
             raise Rejected(405, "Method not allowed.")
@@ -415,9 +589,10 @@ def app(env, start_response):
     security = [("Content-Type", kind), ("Cache-Control", "private, no-store"),
                 ("X-Content-Type-Options", "nosniff"), ("Referrer-Policy", "same-origin")]
     if private:
+        script_policy = "'self'" if path.startswith("/admin/") else "'none'"
         security.extend([
             ("X-Frame-Options", "DENY"), ("X-Robots-Tag", "noindex, nofollow"),
-            ("Content-Security-Policy", "default-src 'self'; script-src 'none'; style-src 'self' https://fonts.googleapis.com; "
+            ("Content-Security-Policy", f"default-src 'self'; script-src {script_policy}; style-src 'self' https://fonts.googleapis.com; "
              "font-src 'self' https://fonts.gstatic.com; img-src 'self' https:; frame-ancestors 'none'; "
              "base-uri 'none'; object-src 'none'; form-action 'self'"),
         ])

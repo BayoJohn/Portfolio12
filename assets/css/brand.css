@@ -141,3 +141,21 @@
   .trust-founder { grid-template-columns: minmax(0, 1fr); gap: 14px; }
   .trust-founder img { width: 105px; }
 }
+
+.reader-account-menu { position: relative; color: var(--editorial-ink); font-size: 12px; font-weight: 600; }
+.reader-account-menu summary { cursor: pointer; padding: 9px; }
+.reader-account-menu a, .reader-account-menu form { display: block; margin: 0.35rem 0; }
+.reader-account-menu button { min-height: 2rem; cursor: pointer; }
+.reader-account-menu > .reader-account-actions {
+  padding: 8px 12px;
+  background: var(--editorial-paper, var(--bg, #f7f7f2));
+  border: 1px solid var(--editorial-line);
+}
+@media (min-width: 1081px) {
+  .reader-account-menu > .reader-account-actions {
+    position: absolute;
+    z-index: 2;
+    inset-inline-end: 0;
+    min-width: max-content;
+  }
+}

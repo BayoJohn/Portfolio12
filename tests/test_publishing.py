@@ -11,6 +11,8 @@ from PIL import Image
 from editorial.backend import ServiceError, optimize_image
 
 publishing = importlib.import_module("api.publishing")
+MEMBER = "c7000000-0000-4000-a000-000000000011"
+MEMBER_EMAIL = "reader@example.test"
 ADMIN = "c7000000-0000-4000-a000-000000000001"
 CATEGORY = "c7000000-0000-4000-a000-000000000002"
 ARTICLE = "c7000000-0000-4000-a000-000000000003"
@@ -21,22 +23,66 @@ class ProviderFixture:
     ready = True
     auth_ready = True
     admin_ids = {ADMIN}
+    accounts_ready = False
 
     def __init__(self):
         self.sessions = {}
+        self.roles = {ADMIN: "administrator"}
+        self.member = None
+        self.profiles = {}
+        self.last_auth = None
         self.rows = {}
         self.cats = {CATEGORY: {"id": CATEGORY, "name": "Artificial Intelligence", "section": "ai"}}
         self.images = {}
         self.version = 0
 
+    def role(self, user_id, role):
+        return self.roles.get(user_id) == role
+
     def login(self, email, password):
+        if email == MEMBER_EMAIL:
+            if not self.member or not self.member.get("email_confirmed_at") or password != self.member_password:
+                raise ServiceError(400)
+            return self.member_session()
         if password != "test-only":
             raise ServiceError(400)
-        return {"user": {"id": ADMIN if email == "editor@example.test" else "not-authorized"},
+        return {"user": {"id": ADMIN if email == "editor@example.test" else "not-authorized", "email_confirmed_at": "confirmed"},
                 "access_token": "provider-token", "expires_in": 3600}
 
     def user(self, token):
-        return {"id": ADMIN} if token == "provider-token" else {}
+        if token == "reader-token":
+            return self.member or {}
+        return {"id": ADMIN, "email_confirmed_at": "confirmed"} if token == "provider-token" else {}
+
+    def member_session(self):
+        return {"user": self.member, "access_token": "reader-token", "expires_in": 3600}
+
+    def auth(self, endpoint, *, method="POST", data=None, token=None):
+        self.last_auth = (endpoint, method, data, token)
+        if endpoint == "signup":
+            self.member = {"id": MEMBER, "email": data["email"]}
+            self.member_password = data["password"]
+        elif endpoint == "verify":
+            if data["token"] != "123456":
+                raise ServiceError(403)
+            self.member["email_confirmed_at"] = "confirmed"
+            return self.member_session()
+        elif endpoint == "user":
+            self.member_password = data["password"]
+
+    def profile(self, key, value, *, token=None, method="GET", data=None):
+        if method in {"POST", "PATCH"}:
+            if token != "reader-token" or (method == "PATCH" and value != MEMBER):
+                raise ServiceError(403)
+            self.profiles[MEMBER] = dict(data, user_id=MEMBER, created_at="2026-11-26")
+            return [self.profiles[MEMBER]]
+        return [row for row in self.profiles.values() if row.get(key) == value]
+
+    def delete_account(self, user_id):
+        if user_id != MEMBER:
+            raise ServiceError(403)
+        self.profiles.pop(user_id, None)
+        self.member = None
 
     def image(self, image_id, method="GET", data=None):
         if method == "POST":
@@ -57,8 +103,13 @@ class ProviderFixture:
             if method == "POST":
                 self.sessions[data["digest"]] = data
             elif method == "DELETE":
-                self.sessions.pop(key, None)
-            return [self.sessions[key]] if key in self.sessions else []
+                if "user_id" in query:
+                    self.sessions = {digest: row for digest, row in self.sessions.items()
+                                     if query["user_id"] != "eq." + row["user_id"]}
+                else:
+                    self.sessions.pop(key, None)
+            row = self.sessions.get(key)
+            return [row] if row and query["purpose"] == "eq." + row["purpose"] else []
         if name == "categories":
             if method == "POST":
                 self.cats["added"] = dict(data, id="added")
@@ -132,6 +183,9 @@ class PublishingTest(unittest.TestCase):
         self.assertEqual(self.request("/admin/login/", {"email": "visitor@example.test", "password": "test-only"})[0], 401)
         self.signin()
         self.assertEqual(self.request("/admin/")[0], 200)
+        self.service.roles[ADMIN] = "member"
+        self.assertEqual(self.request("/admin/")[0], 303)
+        self.service.roles[ADMIN] = "administrator"
         self.assertEqual(self.request("/admin/categories/", {"name": "X"}, origin="https://elsewhere.test")[0], 403)
         self.assertEqual(self.request("/admin/logout/", {})[0], 303)
         self.assertEqual(self.request("/admin/")[0], 303)
@@ -143,6 +197,8 @@ class PublishingTest(unittest.TestCase):
             "author": "Test author", "body": '## Topic\n\n<script>alert(1)</script>\n\n'
             '[Open](javascript:alert)\n\n## Heading {onclick="bad()"}\n\n```text\nexample\n```',
             "category_id": CATEGORY, "image_alt": "A test pixel",
+            "seo_title": "Exact SEO title", "sources": "First reference | https://example.test/source",
+            "home_feature_rank": "1", "home_pick_rank": "2",
         }
         buffer = BytesIO()
         Image.new("RGB", (10, 10)).save(buffer, "PNG")
@@ -180,10 +236,13 @@ class PublishingTest(unittest.TestCase):
         self.assertEqual(transition("review")[0], 303)
         self.assertEqual(self.request(public)[0], 404)
         self.assertEqual(transition("published")[0], 303)
-        self.assertEqual(self.request(public)[0], 200)
+        status, _, published = self.request(public)
+        self.assertEqual(status, 200)
+        self.assertIn(b"<title>Exact SEO title | StackedByBayo</title>", published)
+        self.assertIn(b"First reference", published)
         self.assertEqual(self.request("/api/publishing?route=" + public)[0], 200)
         self.assertEqual(self.request(media)[0], 200)
-        self.assertIn(b"Updated workflow test article", self.request("/")[2])
+        self.assertIn(b'<h1><a href="blog/workflow-test-article/">Updated workflow test article', self.request("/")[2])
         self.assertIn(b"/blog/workflow-test-article/", self.request("/sitemap.xml")[2])
         self.assertEqual(self.request(editor + "delete/")[0], 409)
         self.assertEqual(transition("draft")[0], 303)
@@ -203,6 +262,56 @@ class PublishingTest(unittest.TestCase):
         baseline = Path("index.html").read_text()
         self.assertEqual(home, baseline.replace("<!-- Generated by scripts/build.py -->\n", ""))
         self.assertEqual(self.request("/blog/when-my-homelab-started-feeling-like-a-platform/")[0], 200)
+        for route in ("/ai/", "/cybersecurity/"):
+            generated = Path(route.strip("/"), "index.html").read_text()
+            self.assertEqual(self.request(route)[2].decode(), generated.replace("<!-- Generated by scripts/build.py -->\n", ""))
+
+    def test_reader_account_lifecycle_and_studio_boundary(self):
+        self.assertEqual(self.request("/account/register/")[0], 404)
+        self.assertEqual(self.request("/account/status/")[2], b'{"enabled":false}')
+        self.service.accounts_ready = True
+        credentials = {"email": MEMBER_EMAIL, "password": "original-password", "role": "administrator"}
+        self.assertEqual(self.request("/account/register/", credentials, origin="https://other.test")[0], 403)
+        self.assertEqual(self.request("/account/register/", credentials)[0], 200)
+        self.assertNotIn("role", self.service.last_auth[2])
+        self.assertEqual(self.request("/account/resend/", {"email": MEMBER_EMAIL})[0], 200)
+        self.assertEqual(self.service.last_auth[0], "resend")
+        self.assertEqual(self.request("/account/sign-in/", credentials)[0], 401)
+        self.assertEqual(self.request("/account/verify/", {"email": MEMBER_EMAIL, "code": "000000"})[0], 400)
+        self.assertEqual(self.request("/account/verify/", {"email": MEMBER_EMAIL, "code": "123456"})[0], 303)
+        status, headers, _ = self.request("/account/sign-in/", credentials)
+        self.assertEqual(status, 303)
+        self.assertIn("Secure; HttpOnly; SameSite=Strict", headers["Set-Cookie"])
+        self.cookie = headers["Set-Cookie"].split(";")[0]
+        self.assertIn(b'"signedIn":true', self.request("/account/status/")[2])
+        disguised = self.cookie.replace(publishing.READER_SESSION, publishing.SESSION)
+        self.assertEqual(self.request("/admin/articles/new/", {}, cookie=disguised)[0], 303)
+        self.assertEqual(self.request("/admin/login/", credentials)[0], 401)
+        settings = {"username": "tech_reader", "display_name": "<Reader>", "biography": "<script>bad</script>",
+                    "interests": "Linux", "user_id": ADMIN, "role": "administrator", "email": "changed@example.test"}
+        self.assertEqual(self.request("/account/settings/", dict(settings, avatar_url="javascript:bad"))[0], 400)
+        self.assertEqual(self.request("/account/settings/", settings)[0], 303)
+        self.assertEqual(self.service.profiles[MEMBER]["user_id"], MEMBER)
+        self.assertNotIn("role", self.service.profiles[MEMBER])
+        status, _, profile = self.request("/members/tech_reader/", cookie="")
+        self.assertEqual(status, 200)
+        self.assertIn(b"&lt;Reader&gt;", profile)
+        self.assertNotIn(MEMBER_EMAIL.encode(), profile)
+        self.assertNotIn(b"<script>bad", profile)
+        self.assertEqual(self.request("/account/sign-out/", {})[0], 303)
+        self.assertEqual(self.request("/account/settings/")[0], 303)
+        _, headers, _ = self.request("/account/sign-in/", credentials)
+        self.cookie = headers["Set-Cookie"].split(";")[0]
+        self.assertEqual(self.request("/account/forgot/", {"email": MEMBER_EMAIL})[0], 200)
+        reset = {"email": MEMBER_EMAIL, "code": "123456", "password": "replacement-password"}
+        self.assertEqual(self.request("/account/reset/", reset)[0], 303)
+        self.assertEqual(self.request("/account/settings/")[0], 303)
+        self.assertEqual(self.request("/account/sign-in/", credentials)[0], 401)
+        _, headers, _ = self.request("/account/sign-in/", reset)
+        self.cookie = headers["Set-Cookie"].split(";")[0]
+        self.assertEqual(self.request("/account/delete/", credentials)[0], 401)
+        self.assertEqual(self.request("/account/delete/", reset)[0], 303)
+        self.assertEqual(self.request("/members/tech_reader/")[0], 404)
 
     def test_upload_validation_and_unconfigured_service(self):
         with self.assertRaises(ValueError):

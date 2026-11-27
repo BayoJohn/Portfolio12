@@ -37,6 +37,46 @@
     mobile.addEventListener('change', function () { setMenu(false); });
   }
 
+  if (navigation) {
+    fetch('/account/status/', { cache: 'no-store', credentials: 'same-origin' })
+      .then(function (response) { return response.ok ? response.json() : null; })
+      .then(function (account) {
+        if (!account || !account.enabled) return;
+        function accountLink(label, path) {
+          var link = document.createElement('a');
+          link.href = '/account/' + path + '/';
+          link.textContent = label;
+          return link;
+        }
+        if (account.signedIn) {
+          var disclosure = document.createElement('details');
+          var summary = document.createElement('summary');
+          summary.textContent = 'Account';
+          var signOut = document.createElement('form');
+          signOut.method = 'post';
+          signOut.action = '/account/sign-out/';
+          var submit = document.createElement('button');
+          submit.textContent = 'Sign out';
+          signOut.append(submit);
+          disclosure.className = 'reader-account-menu';
+          var actions = document.createElement('div');
+          actions.className = 'reader-account-actions';
+          actions.append(accountLink('Account settings', 'settings'), signOut);
+          disclosure.append(summary, actions);
+          disclosure.addEventListener('keydown', function (event) {
+            if (event.key !== 'Escape' || !disclosure.open) return;
+            event.stopPropagation();
+            disclosure.open = false;
+            summary.focus();
+          });
+          navigation.append(disclosure);
+        } else {
+          navigation.append(accountLink('Sign in', 'sign-in'), accountLink('Create account', 'register'));
+        }
+      })
+      .catch(function () {});
+  }
+
   var editionDate = document.querySelector('[data-edition-date]');
   if (editionDate) {
     var today = new Date();

@@ -38,6 +38,7 @@ class Backend:
         parsed = urlsplit(self.url)
         self.ready = bool(parsed.scheme == "https" and parsed.hostname and not parsed.path and
                           not parsed.username and not parsed.query and not parsed.fragment and self.secret)
+        self.accounts_ready = self.ready and bool(self.public_key) and os.environ.get("PUBLIC_ACCOUNTS_ENABLED") == "1"
         self.auth_ready = self.ready and bool(self.public_key and self.admin_ids - {""})
 
     def request(self, path, method="GET", *, data=None, key=None, token=None, binary=False):
@@ -76,6 +77,23 @@ class Backend:
 
     def user(self, token):
         return self.request("/auth/v1/user", key=self.public_key, token=token)
+
+    def role(self, user_id, role):
+        rows = self.request("/rest/v1/account_roles?" + urlencode({
+            "user_id": "eq." + user_id, "role": "eq." + role, "select": "role",
+        }))
+        return bool(rows)
+
+    def auth(self, endpoint, *, method="POST", data=None, token=None):
+        return self.request("/auth/v1/" + endpoint, method, key=self.public_key, data=data, token=token)
+
+    def profile(self, key, value, *, token=None, method="GET", data=None):
+        query = urlencode({key: "eq." + value}) if key else ""
+        return self.request("/rest/v1/reader_profiles?" + query, method,
+                            key=self.public_key, token=token, data=data)
+
+    def delete_account(self, user_id):
+        self.request("/auth/v1/admin/users/" + user_id, "DELETE")
 
     def image(self, image_id, method="GET", data=None):
         kind = "authenticated/" if method == "GET" else ""

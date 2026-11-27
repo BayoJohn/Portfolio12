@@ -2,7 +2,9 @@
 
 The site serves static HTML. The checked-in HTML is ready for static hosting. The Python build updates those pages from templates and Markdown.
 
-## Publish an article
+## Publish from the Git archive
+
+For new editorial work, use [StackedByBayo Studio](#stackedbybayo-studio-and-reader-accounts). To maintain a Git-managed article:
 
 1. Create a Markdown file in `content/blog/`, `content/academy/`, or `content/reviews/`. Its lowercase, hyphen-separated filename becomes the URL slug.
 2. Add a JSON front matter block between two lines containing `---`. Copy an existing file for the format. Required fields are `title`, `category`, and `excerpt`. Include `dateTime` (YYYY-MM-DD) for dated articles. Optional fields include `introduction`, `categories` (related-reading tags), `image` (absolute URL), `imageAlt`, `readTime`, and `draft` (boolean).
@@ -78,58 +80,166 @@ Provide the actual author, publication date and supporting links when preparing 
 - `content/` is the publishing source. The original blog JavaScript files are retained as migration references.
 - Old entry points such as `blog.html`, `blog_details.html`, `writing/`, `portfolio.html` and `contact.html` remain available. The current contact page uses a mailto form and direct email and social links.
 
-## Editorial dashboard on Vercel
+## StackedByBayo Studio and reader accounts
 
-The Vercel Python function serves `/admin/` and renders the existing publication templates
-with published database records. Static assets and the other public pages still use the
-checked-in HTML. The original Markdown articles retain their URLs and stay read-only
-in the dashboard. New articles can be managed entirely through the dashboard.
+The existing Vercel WSGI function serves Studio at `/admin/`. It combines published
+Supabase articles with the Markdown archive through the existing public templates.
+When Supabase is unavailable, public pages can fall back to the Markdown archive.
+The separate scheduled GitHub workflow refreshes the external headline snapshot every
+four hours. It writes `assets/data/tech-news.json` and can invoke the existing optional
+Vercel deploy hook. It has no access to article drafts or reader accounts.
 
-### Production setup
+### Supabase setup
 
-1. In Supabase, create a project. In its SQL Editor, run
-   [the editorial migration](migrations/001_editorial.sql) once. This creates the managed
-   article, category, and session tables and a private `editorial-images` bucket.
-2. Under Supabase Authentication, enable email/password sign-in and disable public signups.
-   Create and confirm the administrator under Authentication → Users. Copy that user's UUID.
-   Use a strong unique password and leave the provider's sign-in rate limits enabled.
-3. In the existing Vercel project's **Production** environment, set the variables listed
-   below. Enter the secret value directly in Vercel.
-4. In Vercel, check Settings → Environments → Production → Branch Tracking.
-   Verify that the existing GitHub repository's `main` branch is selected and that the Vercel
-   project root is this repository. Use the build and output settings in `vercel.json`.
-5. Once deployed, open `https://stackedbybayo.site/admin/login/` on the canonical domain.
-   A working session redirects to `https://stackedbybayo.site/admin/`.
-   Test the workflow with a disposable draft before publishing real content.
+1. In a staging project first, apply [001_editorial.sql](migrations/001_editorial.sql)
+   and then [002_studio_and_accounts.sql](migrations/002_studio_and_accounts.sql) in the SQL
+   Editor. If the editorial tables and bucket already exist from 001, apply only 002.
+   Record the applied versions. Use the same order on the existing production project
+   when approved. Migration 002 adds SEO and placement fields, separates session
+   purposes, and creates reader profiles and explicit role assignments.
+2. In Authentication, enable the email and password provider and **Confirm email**.
+   Leave public signups disabled while setting up Studio. Provision or locate the
+   confirmed Studio user in Authentication → Users. Assign the role in the SQL Editor
+   with the actual Auth user UUID, then add the same UUID to `EDITORIAL_ADMIN_IDS`:
 
-| Production variable | Value |
+   ```sql
+   insert into public.account_roles (user_id, role)
+   values ('REPLACE_WITH_ADMIN_AUTH_USER_UUID', 'administrator')
+   on conflict (user_id) do update set role = excluded.role;
+   ```
+
+   Apply the same setup to every existing Studio administrator before releasing this
+   code. The environment allowlist and database assignment are both checked at sign-in
+   and on each private Studio request. To revoke Studio access immediately, remove the
+   database assignment, then remove the UUID from the Vercel variable. Registration
+   creates no privileged role. Editor and moderator values are reserved for future
+   permission policies.
+3. In Storage, confirm `editorial-images` is private with a 2,800,000-byte limit and
+   `image/webp` as its allowed MIME type. The application decodes JPEG, PNG, or WebP,
+   checks size and dimensions, and stores a still WebP. Only the server role can access
+   the bucket directly. Public image requests require a published article reference.
+
+### Vercel setup
+
+Use the existing Vercel project, the repository root, and `main` as the production branch.
+Keep the routes and build settings in `vercel.json`. Enter keys directly into each
+appropriate server-side Vercel environment. Staging should use an isolated Supabase
+project and its own canonical HTTPS origin.
+
+| Variable | Value |
 | --- | --- |
-| `EDITORIAL_ORIGIN` | `https://stackedbybayo.site` |
-| `SUPABASE_URL` | The HTTPS project URL from Supabase |
-| `SUPABASE_PUBLISHABLE_KEY` | The publishable key or legacy anon key |
-| `SUPABASE_SERVICE_ROLE_KEY` | The legacy service-role JWT, kept server-only |
-| `EDITORIAL_ADMIN_IDS` | Comma-separated UUIDs of the provisioned Supabase administrator users |
+| `EDITORIAL_ORIGIN` | `https://stackedbybayo.site` in Production. Use the exact staging origin when testing. |
+| `SUPABASE_URL` | The HTTPS Supabase project URL |
+| `SUPABASE_PUBLISHABLE_KEY` | Supabase publishable key or legacy anon key |
+| `SUPABASE_SERVICE_ROLE_KEY` | Supabase server secret or legacy service-role JWT. Server-side only. |
+| `EDITORIAL_ADMIN_IDS` | Comma-separated confirmed Auth UUIDs provisioned as administrators |
+| `PUBLIC_ACCOUNTS_ENABLED` | Keep at `0` until the email, security, and staging checks below pass. Set to `1` to enable the reader pages and navigation. |
 
-Editors save drafts, submit them for review, and explicitly publish from the saved
-article screen. The dashboard accepts Markdown and JPEG, PNG, or WebP covers up to
-2.8 MB. Published URLs remain stable. Unpublishing removes the managed article and its
-cover from public access. Category management supports adding categories to existing
-public sections and renaming them. Delete requires confirmation and an unpublished status.
+### Reader account rollout
 
-If production integration checks are pending, verify login and logout, unauthorized route
-access, public and private image visibility, and the full draft-to-published workflow
-before using the dashboard for real content. The public site can fall back to its original
-articles if Supabase is unavailable. The admin fails closed when configuration is missing.
+1. In Supabase Authentication → URL Configuration, set the Site URL to the exact canonical
+   HTTPS origin for that project. The email-code flows use forms on that domain.
+   Keep any redirect allowlist restricted to domains you control. Leave Google and
+   anonymous sign-in disabled.
+2. Under Authentication, configure and test [custom SMTP](https://supabase.com/docs/guides/auth/auth-smtp)
+   with the publication’s sender address. Set a minimum password length of at least 12,
+   keep secure password change enabled, and retain provider rate limits. Use a six- to
+   eight-digit email code with a short expiry, such as 10 minutes. Review the email
+   limits for the sender and expected sign-up traffic.
+3. In [Supabase Email Templates](https://supabase.com/docs/guides/auth/auth-email-templates),
+   update **Confirm signup** and **Reset password** with these respective bodies:
 
-### Local checks
+   ```html
+   <p>Your StackedByBayo verification code is <strong>{{ .Token }}</strong>.</p>
+   <p><a href="{{ .SiteURL }}/account/verify/">Verify your email</a></p>
+   ```
+
+   ```html
+   <p>Your StackedByBayo password reset code is <strong>{{ .Token }}</strong>.</p>
+   <p><a href="{{ .SiteURL }}/account/reset/">Reset your password</a></p>
+   ```
+
+   The link opens the form and the reader submits the code with their email. Test
+   delivery to an address outside the Supabase organization. Keep codes out of
+   URLs and request-body logging.
+4. Configure a per-client [Vercel Firewall rate limit](https://vercel.com/docs/vercel-firewall/vercel-waf/rate-limiting)
+   for POST requests on `/account/*`, `/admin/login/*`, and the direct `/api/publishing*`
+   function path. Start with 10 requests per minute per IP and adjust based on observed
+   traffic and shared connections. Keep [Supabase Auth rate limits](https://supabase.com/docs/guides/auth/rate-limits)
+   enabled. The function uses the publishable API key for Auth requests so
+   Supabase may count requests by the function’s egress IP. Edge limits apply before
+   the request reaches the function. Review both sets of limits during staging.
+5. With staging configured, enable public signups in staging Supabase and set
+   `PUBLIC_ACCOUNTS_ENABLED=1` in the staging environment. Complete the staging
+   verification below. When separately approved for production, publish the code with
+   the feature flag off first, confirm Studio works, then enable signups in production
+   Supabase and activate the Vercel flag. To close registration, turn off Supabase
+   signups as well as the website flag. The flag controls the site routes and controls.
+6. For Studio, open `/admin/login/`, create and save a disposable draft, preview it,
+   submit it for review, then publish from the saved article screen. Unpublish it
+   afterward. Assign a featured or Editor’s Picks slot when relevant. An explicit
+   Studio placement overrides the default for that slot. When placements tie, the most
+   recently first-published article wins. The default homepage edition still comes
+   from `content/home-edition.json`.
+
+### Verification
 
 ```sh
+python3 -m pip install -r requirements.txt
 python3 -m unittest discover -s tests -v
 python3 scripts/build.py
 python3 scripts/package_site.py
 ```
 
-The tests use an isolated provider fixture. They do not connect to a production service.
+The automated HTTP workflow tests use an isolated provider fixture. On staging, verify
+the following against the actual services before enabling production accounts:
+
+- Sign in as the confirmed administrator. Revoke and restore the staging role, checking
+  that a previously issued Studio cookie loses access immediately. Check that a
+  confirmed reader and an anonymous visitor cannot enter Studio or download draft media.
+- Save a disposable article with a JPEG, PNG or WebP cover. Check that the article
+  and cover are private before publication, public after publication, and private
+  again after unpublishing. Confirm that existing Markdown article URLs still resolve.
+- From a non-team test address, register, verify by email, sign in and sign out,
+  reset the password, and confirm the previous application session stops working.
+  Attempt to sign in before verification and with an invalid or replayed code.
+- Create two staging members. With their own Supabase user tokens and the publishable
+  key, confirm they can edit their own profiles only. Attempt to change another user’s
+  profile, supply a different `user_id` or `created_at`, write `account_roles`, and
+  access `editorial_articles`, `editorial_sessions`, or the private bucket directly.
+  Expect denied or zero affected rows as appropriate. An anonymous profile read should
+  return public fields only. Check that account deletion requires the current password
+  and removes the test profile.
+- Check disabled and enabled navigation on desktop and mobile, with and without a
+  reader session. Exercise the edge rate limit using disposable staging requests.
+
+### Archive ownership and community design
+
+Markdown remains the source of truth for existing articles. Studio reserves Markdown
+slugs, including checked-in drafts. A future opt-in import should retain each
+`collection/slug`, publication date, images, and editorial metadata. Test a dry run with
+source checksums and exact URL comparisons. Store an explicit route ownership mapping
+before handing a route to the CMS. It must distinguish a migrated article that has been
+unpublished from a backend outage, so unpublishing cannot revive a checked-in copy.
+Validate legacy-only formatting against hardened rendering before enabling each handoff.
+
+For community features, use verified Auth IDs as owners. Use a stable editorial
+reference for comments and bookmarks across both Markdown and Studio articles.
+Keep official articles and homepage placement server-only. Add features in this order:
+
+1. **Bookmarks** with an owner and editorial reference unique together. Apply owner-only
+   select, insert and delete policies. Keep all bookmark data off public profiles.
+2. **Comments and reports** with article and author IDs, timestamps and moderated
+   visibility. Scope reply parents to the same article with a composite foreign key
+   and cap nesting. Keep submitted reports visible to authorized staff and the reporter.
+3. **Moderation and reactions** with role checks in RLS and server entry points.
+   Write moderation actions to an append-only audit table with actor, target, reason
+   and timestamp. Use separate reaction tables with typed foreign keys and uniqueness
+   per actor, target and reaction type.
+4. **Community posts and editorial submissions** in separate tables, with their own
+   visibility and moderation states. Only an authorized editorial action can convert
+   an accepted submission into a Studio draft. Define retention and author anonymization
+   before connecting these tables to account deletion.
 
 ## External technology headlines
 

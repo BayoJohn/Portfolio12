@@ -24,3 +24,7 @@ img { display: block; max-width: 100%; height: auto; }
 .cover { max-height: 380px; }
 pre, .reading-table { max-width: 100%; overflow: auto; }
 [role=alert] { color: #8b2611; font-weight: 600; }
+.editor-tools:not([hidden]) { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 18px; }
+.editor-tools button { background: #fff; color: #111318; border-color: #81838a; padding-inline: 10px; }
+fieldset { border: 1px solid #e4e5e1; padding: 12px; }
+.avatar { width: 96px; height: 96px; object-fit: cover; border-radius: 50%; }

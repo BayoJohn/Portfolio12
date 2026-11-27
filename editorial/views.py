@@ -6,15 +6,15 @@ def text(value):
     return escape(str(value or ""), quote=True)
 
 
-def layout(title, body, *, logged_in=False):
+def layout(title, body, *, logged_in=False, brand="StackedByBayo Studio"):
     menu = ('<nav aria-label="Editorial"><a href="/admin/">Dashboard</a> '
             '<a href="/admin/categories/">Categories</a> <a href="/">Public site</a>'
-            '<form method="post" action="/admin/logout/"><button>Log out</button></form></nav>') if logged_in else ""
+            '<form method="post" action="/admin/logout/"><button>Log out</button></form></nav>') if logged_in else '<nav aria-label="Publication"><a href="/">Public site</a></nav>'
     return (f'<!doctype html><html lang="en"><head><meta charset="utf-8">'
             '<meta name="viewport" content="width=device-width,initial-scale=1">'
-            f'<meta name="robots" content="noindex,nofollow"><title>{text(title)} | StackedByBayo editorial</title>'
+            f'<meta name="robots" content="noindex,nofollow"><title>{text(title)} | {text(brand)}</title>'
             '<link rel="stylesheet" href="/assets/css/editorial-admin.css"></head>'
-            f'<body><header><strong>StackedByBayo Editorial</strong>{menu}</header>'
+            f'<body><header><strong>{text(brand)}</strong>{menu}</header>'
             f'<main><h1>{text(title)}</h1>{body}</main></body></html>')
 
 
@@ -45,8 +45,10 @@ FIELDS = (
     ("title", "Headline", 180, True), ("slug", "Slug", 100, True),
     ("summary", "Summary", 500, True), ("author", "Author", 120, True),
     ("tags", "Tags, separated by commas", 500, False),
+    ("seo_title", "SEO title", 180, False),
     ("seo_description", "SEO description", 320, False),
-    ("source_url", "Source URL", 1500, False),
+    ("source_url", "Primary source URL", 1500, False),
+    ("sources", "Additional sources", 10000, False),
     ("image_alt", "Featured image alt text", 300, False),
     ("image_caption", "Featured image caption", 500, False),
     ("image_credit", "Featured image credit", 300, False),
@@ -78,11 +80,20 @@ def editor(row, categories, kinds, error=""):
             attributes += ' pattern="[a-z0-9]+(-[a-z0-9]+)*"'
             if row.get("published_at"):
                 attributes += " readonly"
-        if name in {"summary", "body"}:
+        if name == "sources" and value is None:
+            value = "\n".join(f'{source["label"]} | {source["url"]}' for source in row.get("source_references", []))
+        if name in {"summary", "body", "sources"}:
             control = f'<textarea {attributes} rows="{16 if name == "body" else 3}">{text(value)}</textarea>'
         else:
             control = f'<input {attributes} type="{"url" if name == "source_url" else "text"}" value="{text(value)}">'
+        if name == "sources":
+            control += '<small>Enter one reference per line as Link label | https://example.com.</small>'
         if name == "body":
+            tools = (("heading", "Heading"), ("bold", "Bold"), ("italic", "Italic"), ("list", "Bullets"),
+                     ("ordered", "Numbered list"), ("link", "Link"), ("image", "Image"), ("table", "Table"))
+            fields.append('<div class="editor-tools" role="group" aria-label="Markdown formatting" hidden>'
+                          + "".join(f'<button type="button" data-format="{key}">{label}</button>'
+                                    for key, label in tools) + '</div>')
             control += ('<small>Use Markdown for headings, lists, links, images, quotes, and fenced code. '
                         'Start headings at level two. Raw HTML is disabled.</small>')
         fields.append(f'<label>{label}{control}</label>')
@@ -101,18 +112,26 @@ def editor(row, categories, kinds, error=""):
                                for target, label in TRANSITIONS[status].items()) + '</form>')
     if article_id and status != "published":
         controls += f'<p><a href="{action}delete/">Delete article</a></p>'
+    placement = ""
+    for name, label in (("home_feature_rank", "Homepage featured stories"), ("home_pick_rank", "Homepage Editor’s Picks")):
+        choices = options([("", "Automatic placement"), ("1", "First"), ("2", "Second"), ("3", "Third")],
+                          str(row.get(name) or ""))
+        placement += f'<label>{label}<select name="{name}">{choices}</select></label>'
     form = (
         f'<form method="post" action="{action}" enctype="multipart/form-data">'
         f'<input type="hidden" name="version" value="{text(row.get("updated_at"))}">'
         f'<label>Category<select name="category_id" required>{category_options}</select></label>'
         f'<label>Article type<select name="article_type">{kind_options}</select></label>'
-        + "".join(fields) + image +
+        + "".join(fields) + '<fieldset><legend>Homepage placement</legend>'
+        '<small>Explicit ranks apply after publication. Ties favor the newest publication.</small>'
+        + placement + '</fieldset>' + image +
         '<label>Featured image (JPEG, PNG, WebP, up to 2.8 MB)'
         '<input type="file" name="image" accept="image/jpeg,image/png,image/webp"></label>'
         '<button>Save article</button></form>'
     )
     notice = f'<p role="alert">{text(error)}</p>' if error else ""
-    return layout("Edit article" if article_id else "New article", notice + controls + form, logged_in=True)
+    return layout("Edit article" if article_id else "New article", notice + controls + form +
+                  '<script src="/assets/js/studio-editor.js" defer></script>', logged_in=True)
 
 
 def categories_page(categories, error=""):
