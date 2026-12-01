@@ -2,6 +2,24 @@
   "version": 1,
   "stories": [
     {
+      "id": "a7c8ac23aab7e1f7017e27d048878b8f96c2dfbc9a1d8c5097c9e170c4c7f284",
+      "headline": "Four Things a Bill Prohibiting Weaponized Police Drones and Robots Must Do",
+      "publisher": "Electronic Frontier Foundation",
+      "url": "https://www.eff.org/deeplinks/2026/11/four-things-bill-prohibiting-weaponized-police-drones-and-robots-must-do",
+      "published_at": "2026-11-30T18:20:25+00:00",
+      "category": "Digital Rights",
+      "fetched_at": "2026-12-01T02:35:34+00:00"
+    },
+    {
+      "id": "180cb84290ffbc8dc9a94646018a0e361190d3e7f616c06a1089a3550c02423e",
+      "headline": "So You\u2019ve Heard About Flock. Now What? \ud83e\udd14",
+      "publisher": "Electronic Frontier Foundation",
+      "url": "https://www.eff.org/deeplinks/2026/11/so-youve-heard-about-flock-now-what",
+      "published_at": "2026-11-30T18:19:13+00:00",
+      "category": "Digital Rights",
+      "fetched_at": "2026-12-01T02:35:34+00:00"
+    },
+    {
       "id": "209ed2b8b45c77a6a162eca06d52e01435275e4249fc1d58b90f7efd2b9b37fa",
       "headline": "Rad Gifts That Fund the Fight: EFF's Holiday Merch Guide for 2026",
       "publisher": "Electronic Frontier Foundation",
@@ -151,33 +169,6 @@
       "publisher": "Electronic Frontier Foundation",
       "url": "https://www.eff.org/deeplinks/2026/11/european-commission-plan-give-frontex-trusted-flagger-status-threat-free-speech",
       "published_at": "2026-11-17T11:33:26+00:00",
-      "category": "Digital Rights",
-      "fetched_at": "2026-11-24T10:05:15+00:00"
-    },
-    {
-      "id": "7ffc4f0cdb5a05571a797f8f3e3d4c79b3549fd6ec77b40ab776d3b49d0a2aa3",
-      "headline": "EFF\u2019s AI Cybersecurity Policy Framework",
-      "publisher": "Electronic Frontier Foundation",
-      "url": "https://www.eff.org/deeplinks/2026/11/effs-ai-cybersecurity-policy-framework",
-      "published_at": "2026-11-16T22:50:00+00:00",
-      "category": "Artificial Intelligence",
-      "fetched_at": "2026-11-24T10:05:15+00:00"
-    },
-    {
-      "id": "3e319dacb8b0bbbfddbc70edbe178b5a64631fe83e69bb723e0575a8154fcf5c",
-      "headline": "Donate Equity to Support Digital Rights: Stocks, DAFs, and Giving",
-      "publisher": "Electronic Frontier Foundation",
-      "url": "https://www.eff.org/deeplinks/2026/11/how-donate-equity-support-digital-rights-stocks-dafs-and-charity",
-      "published_at": "2026-11-16T20:23:12+00:00",
-      "category": "Digital Rights",
-      "fetched_at": "2026-11-24T10:05:15+00:00"
-    },
-    {
-      "id": "3bfcf3af77252dc8981df38c9856e9f65dadf6d7de25a860d43cb9286f4e3982",
-      "headline": "Amazon Ring\u2019s New Indoor Surveillance Drone Is Not Compatible with Privacy",
-      "publisher": "Electronic Frontier Foundation",
-      "url": "https://www.eff.org/deeplinks/2026/11/amazon-rings-new-indoor-surveillance-drone-not-compatible-privacy",
-      "published_at": "2026-11-16T17:58:26+00:00",
       "category": "Digital Rights",
       "fetched_at": "2026-11-24T10:05:15+00:00"
     }
