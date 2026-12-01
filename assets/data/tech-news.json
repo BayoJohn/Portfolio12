@@ -2,6 +2,33 @@
   "version": 1,
   "stories": [
     {
+      "id": "0498aee6c5af7ef5681e08ab36763563dfabb7cc66f5636c1480c6c656ef0349",
+      "headline": "A New Tactic for Copyright Trolls Emerges",
+      "publisher": "Electronic Frontier Foundation",
+      "url": "https://www.eff.org/deeplinks/2026/12/new-tactic-copyright-trolls-emerges",
+      "published_at": "2026-12-01T20:39:48+00:00",
+      "category": "Digital Rights",
+      "fetched_at": "2026-12-01T22:50:29+00:00"
+    },
+    {
+      "id": "b237ab28f18e9f3fd0ab6bb30f324bf738a12646b3cf92a2f86852ad4d87b9b1",
+      "headline": "Privacy's Defenders Podcast: Privacy's Relay Race",
+      "publisher": "Electronic Frontier Foundation",
+      "url": "https://www.eff.org/deeplinks/2026/11/privacys-defenders-podcast-privacys-relay-race",
+      "published_at": "2026-12-01T16:00:36+00:00",
+      "category": "Digital Rights",
+      "fetched_at": "2026-12-01T22:50:29+00:00"
+    },
+    {
+      "id": "9be2c0095135cf8378ccb69d6776e410596bbbb3a5f91c68899340dee35c14c8",
+      "headline": "\ud83d\udd0c Get Amped\u26a1 Your Donation Gets a Free Match!",
+      "publisher": "Electronic Frontier Foundation",
+      "url": "https://www.eff.org/deeplinks/2026/11/get-amped-your-donation-gets-free-match",
+      "published_at": "2026-12-01T08:07:05+00:00",
+      "category": "Digital Rights",
+      "fetched_at": "2026-12-01T22:50:29+00:00"
+    },
+    {
       "id": "a7c8ac23aab7e1f7017e27d048878b8f96c2dfbc9a1d8c5097c9e170c4c7f284",
       "headline": "Four Things a Bill Prohibiting Weaponized Police Drones and Robots Must Do",
       "publisher": "Electronic Frontier Foundation",
@@ -125,51 +152,6 @@
       "url": "https://science.nasa.gov/earth/earth-observatory/sierra-snow-season-spins-up/",
       "published_at": "2026-11-18T05:01:00+00:00",
       "category": "Space Technology",
-      "fetched_at": "2026-11-24T10:05:15+00:00"
-    },
-    {
-      "id": "0c5fad1c6ec664104725bb674f4a69692e3d0dd457509c6367ecb49a9caffd68",
-      "headline": "NASA Launches Nuclear Power Systems Student Contest",
-      "publisher": "NASA",
-      "url": "https://science.nasa.gov/centers-and-facilities/glenn/nasa-launches-nuclear-power-systems-student-contest/",
-      "published_at": "2026-11-17T22:02:48+00:00",
-      "category": "Space Technology",
-      "fetched_at": "2026-11-24T10:05:15+00:00"
-    },
-    {
-      "id": "9c7d38cb2f248e815e5e856adec2021892a1ea7937327a16c7638034cb62eee5",
-      "headline": "The Justice Department Wants To Give Patent Trolls More Power",
-      "publisher": "Electronic Frontier Foundation",
-      "url": "https://www.eff.org/deeplinks/2026/11/justice-department-wants-give-patent-trolls-more-power",
-      "published_at": "2026-11-17T21:08:00+00:00",
-      "category": "Digital Rights",
-      "fetched_at": "2026-11-24T10:05:15+00:00"
-    },
-    {
-      "id": "d567f6e00af1034baa8fec7ae37f0eaf12903623ce8d12a5b6be188711242747",
-      "headline": "The Paramount-Warner Brothers Deal Could Usher in Another Age of Lost Media",
-      "publisher": "Electronic Frontier Foundation",
-      "url": "https://www.eff.org/deeplinks/2026/11/paramount-warner-brothers-deal-could-usher-another-age-lost-media",
-      "published_at": "2026-11-17T20:56:59+00:00",
-      "category": "Digital Rights",
-      "fetched_at": "2026-11-24T10:05:15+00:00"
-    },
-    {
-      "id": "c3e3a0929fe4d1e9694ad60c26bc0c3883c31e8b1d0b4c08039c6e4d00c83851",
-      "headline": "Privacy's Defenders Podcast: Snowden Exposes NSA\u2019s Lies",
-      "publisher": "Electronic Frontier Foundation",
-      "url": "https://www.eff.org/deeplinks/2026/11/privacys-defenders-podcast-snowden-exposes-nsas-lies",
-      "published_at": "2026-11-17T16:00:25+00:00",
-      "category": "Digital Rights",
-      "fetched_at": "2026-11-24T10:05:15+00:00"
-    },
-    {
-      "id": "fa4943d27bdf2ca85e26a745a94eeb00eebdd242bae803ecb851fb3b3aea68a9",
-      "headline": "European Commission Plan to Give Frontex Trusted Flagger Status Is A Threat to Free Speech",
-      "publisher": "Electronic Frontier Foundation",
-      "url": "https://www.eff.org/deeplinks/2026/11/european-commission-plan-give-frontex-trusted-flagger-status-threat-free-speech",
-      "published_at": "2026-11-17T11:33:26+00:00",
-      "category": "Digital Rights",
       "fetched_at": "2026-11-24T10:05:15+00:00"
     }
   ]
