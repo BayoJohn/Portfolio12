@@ -2,6 +2,24 @@
   "version": 1,
   "stories": [
     {
+      "id": "0ca12c44956e712449250b42bf47af0c78b86bf82021197fd9f28321f28e7d18",
+      "headline": "What This Week's Cryptography News Means for You",
+      "publisher": "Electronic Frontier Foundation",
+      "url": "https://www.eff.org/deeplinks/2026/12/what-weeks-cryptography-news-means-you",
+      "published_at": "2026-12-03T20:38:31+00:00",
+      "category": "Digital Rights",
+      "fetched_at": "2026-12-04T01:13:43+00:00"
+    },
+    {
+      "id": "23a0f2849af89340176cc6638ac829a06d3e9052c30d761afe2dfb410e133645",
+      "headline": "The Justice Department Is Helping Patent Owners Dodge Antitrust Scrutiny",
+      "publisher": "Electronic Frontier Foundation",
+      "url": "https://www.eff.org/deeplinks/2026/12/justice-department-helping-patent-owners-dodge-antitrust-scrutiny",
+      "published_at": "2026-12-03T20:30:16+00:00",
+      "category": "Digital Rights",
+      "fetched_at": "2026-12-04T01:13:43+00:00"
+    },
+    {
       "id": "0498aee6c5af7ef5681e08ab36763563dfabb7cc66f5636c1480c6c656ef0349",
       "headline": "A New Tactic for Copyright Trolls Emerges",
       "publisher": "Electronic Frontier Foundation",
@@ -107,15 +125,6 @@
       "url": "https://science.nasa.gov/earth/earth-observatory/the-stormy-southwest-pacific/",
       "published_at": "2026-11-20T05:01:00+00:00",
       "category": "Space Technology",
-      "fetched_at": "2026-11-24T10:05:15+00:00"
-    },
-    {
-      "id": "80c0955f446f283682be2cbd7dd0efc8990f00a8aedee824c63c6554862c1f57",
-      "headline": "Outage Chaos: Who Turned Off All The Computer?",
-      "publisher": "Electronic Frontier Foundation",
-      "url": "https://www.eff.org/deeplinks/2026/11/outage-chaos-who-turned-all-computer",
-      "published_at": "2026-11-19T23:30:50+00:00",
-      "category": "Digital Rights",
       "fetched_at": "2026-11-24T10:05:15+00:00"
     }
   ]
