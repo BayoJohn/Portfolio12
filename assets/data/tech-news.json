@@ -2,6 +2,15 @@
   "version": 1,
   "stories": [
     {
+      "id": "415bfa91beb350a87f42676bae57eb84268610973e564cb1ec179233cb567b21",
+      "headline": "EFF's Reflections from MozFest 2026",
+      "publisher": "Electronic Frontier Foundation",
+      "url": "https://www.eff.org/deeplinks/2026/12/effs-reflections-mozfest-2026",
+      "published_at": "2026-12-04T13:00:31+00:00",
+      "category": "Artificial Intelligence",
+      "fetched_at": "2026-12-04T13:54:55+00:00"
+    },
+    {
       "id": "0ca12c44956e712449250b42bf47af0c78b86bf82021197fd9f28321f28e7d18",
       "headline": "What This Week's Cryptography News Means for You",
       "publisher": "Electronic Frontier Foundation",
@@ -116,15 +125,6 @@
       "url": "https://www.eff.org/deeplinks/2026/11/eff-congress-mass-surveillance-too-important-shove-must-pass-bill",
       "published_at": "2026-11-20T21:52:51+00:00",
       "category": "Digital Rights",
-      "fetched_at": "2026-11-24T10:05:15+00:00"
-    },
-    {
-      "id": "a92cc23a668bfe4b397d68bda61deee81a28977c97da17850de73a278000fe5b",
-      "headline": "The Stormy Southwest Pacific",
-      "publisher": "NASA",
-      "url": "https://science.nasa.gov/earth/earth-observatory/the-stormy-southwest-pacific/",
-      "published_at": "2026-11-20T05:01:00+00:00",
-      "category": "Space Technology",
       "fetched_at": "2026-11-24T10:05:15+00:00"
     }
   ]
