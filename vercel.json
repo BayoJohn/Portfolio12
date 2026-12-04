@@ -13,6 +13,8 @@
     { "src": "^/admin(?:/(.*))?$", "dest": "/api/publishing?route=/admin/$1" },
     { "src": "^/(account|members)(?:/(.*))?$", "dest": "/api/publishing?route=/$1/$2" },
     { "src": "^/media/([a-f0-9-]+)\\.webp$", "dest": "/api/publishing?route=/media/$1.webp" },
+    { "src": "^(/community-media/[a-f0-9-]+[.]webp)$", "dest": "/api/publishing?route=$1" },
+    { "src": "^(/community/[a-z0-9]+(?:-[a-z0-9]+)*(?:/index[.]html|/)?)$", "dest": "/api/publishing?route=$1" },
     { "src": "^/$", "dest": "/api/publishing?route=/" },
     { "src": "^/index[.]html$", "dest": "/api/publishing?route=/index.html" },
     { "src": "^(/(?:blog|academy|reviews)(?:/[a-z0-9]+(?:-[a-z0-9]+)*)?(?:/index[.]html|/)?)$", "dest": "/api/publishing?route=$1" },

@@ -179,6 +179,7 @@
   color: var(--editorial-accent-ink);
   font: 700 .75rem/1 Inter, system-ui, sans-serif;
 }
+img.author-mark { object-fit: cover; }
 .post-author { font-size: .8125rem; font-weight: 700; }
 .post-meta { margin: .1rem 0 0; color: var(--editorial-muted); font-size: .8125rem; line-height: 1.3; }
 .post-meta time { display: inline-block; margin-inline-start: .3rem; }

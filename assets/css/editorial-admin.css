@@ -28,3 +28,8 @@ pre, .reading-table { max-width: 100%; overflow: auto; }
 .editor-tools button { background: #fff; color: #111318; border-color: #81838a; padding-inline: 10px; }
 fieldset { border: 1px solid #e4e5e1; padding: 12px; }
 .avatar { width: 96px; height: 96px; object-fit: cover; border-radius: 50%; }
+
+.member-editor-actions { display: flex; gap: .5rem; flex-wrap: wrap; }
+[data-member-editor] textarea[name="body"] { min-height: 20rem; line-height: 1.6; }
+[data-member-editor] [role="status"] { min-height: 1.5rem; }
+[data-member-editor] button:disabled { opacity: .6; cursor: wait; }

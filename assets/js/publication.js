@@ -66,14 +66,17 @@
           return link;
         }
         if (!account.enabled || account.signedIn) accountRegion.replaceChildren();
-        if (account.canCreate) {
-          const create = accountLink('Create article', '/admin/articles/new/', 'app-create');
+        if ((account.memberPublishing || account.canCreate) && !accountRegion.querySelector('.app-create')) {
+          const destination = account.memberPublishing
+            ? (account.signedIn ? '/account/articles/new/' : '/account/sign-in/?next=create')
+            : '/admin/articles/new/';
+          const create = accountLink('Create article', destination, 'app-create');
           create.setAttribute('aria-label', 'Create article');
           const icon = document.createElement('i');
           icon.className = 'fas fa-plus';
           icon.setAttribute('aria-hidden', 'true');
           const label = document.createElement('span');
-          label.textContent = create.textContent;
+          label.textContent = 'Create';
           create.replaceChildren(icon, label);
           accountRegion.prepend(create);
         }
@@ -98,6 +101,8 @@
         disclosure.className = 'reader-account-menu';
         const actions = document.createElement('div');
         actions.className = 'reader-account-actions';
+        if (account.memberPublishing) actions.append(accountLink('My Articles', '/account/articles/'));
+        if (account.canCreate) actions.append(accountLink('Editorial Studio', '/admin/'));
         actions.append(accountLink('Account settings', '/account/settings/'), signOut);
         disclosure.append(summary, actions);
         disclosure.addEventListener('keydown', event => {

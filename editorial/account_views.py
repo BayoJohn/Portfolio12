@@ -32,9 +32,11 @@ def alert(message):
     return f'<p role="status">{text(message)}</p>' if message else ""
 
 
-def page(action, message="", *, email=""):
+def page(action, message="", *, email="", create=False):
     label, controls, links = ACTIONS[action]
     controls = controls.replace("{email}", text(email))
+    if create and action == "sign-in":
+        controls += '<input type="hidden" name="next" value="create">'
     title = {"forgot": "Forgot password", "delete": "Delete account"}.get(action, label)
     if action == "delete":
         message = message or "Confirm your password to permanently delete your account and public profile."
@@ -68,9 +70,12 @@ def settings(user, profile, message=""):
                   brand="StackedByBayo")
 
 
-def public_profile(profile):
+def public_profile(profile, articles=()):
     avatar = (f'<img class="avatar" src="{text(profile["avatar_url"])}" alt="" width="96" height="96" '
               'referrerpolicy="no-referrer">' if profile["avatar_url"] else "")
+    items = "".join(f'<li><a href="/community/{text(row["slug"])}/">{text(row["snapshot"]["title"])}</a></li>'
+                    for row in articles)
+    published = f'<h2>Published articles</h2><ul>{items}</ul>' if items else ""
     return layout(profile["display_name"], avatar + f'<p>@{text(profile["username"])}</p>'
                   f'<p>{text(profile["biography"])}</p><p>{text(profile["interests"])}</p>'
-                  f'<p>Member since {text(profile["created_at"][:10])}</p>', brand="StackedByBayo")
+                  f'<p>Member since {text(profile["created_at"][:10])}</p>' + published, brand="StackedByBayo")

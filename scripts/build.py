@@ -262,7 +262,7 @@ def publication_order(post):
     return post["date"], post.get("publishedAt") or ""
 
 
-def render_page(route, title, description, content, post=None, *, show_account_links=False):
+def render_page(route, title, description, content, post=None, *, show_account_links=False, show_create_link=False):
     missing = route == "404.html"
     active = None if missing else route.split("/", 1)[0]
     if post:
@@ -295,6 +295,8 @@ def render_page(route, title, description, content, post=None, *, show_account_l
         article_styles="".join(f'    <link rel="stylesheet" href="{root}assets/css/{name}.css">\n' for name in (*styles, "community")),
         article_script="".join(f'    <script src="{root}assets/js/{name}.js" defer></script>\n' for name in (*scripts, "edition")),
         metadata=seo, navigation=navigation(active, bool(post)),
+        create_link=('<a class="app-create" href="/account/articles/new/" aria-label="Create article">'
+                     '<i class="fas fa-plus" aria-hidden="true"></i><span>Create</span></a>') if show_create_link else "",
         account_links=('<a class="app-sign-in" href="/account/sign-in/">Log in</a>'
                        '<a class="app-join" href="/account/register/">Sign up</a>') if show_account_links else "",
         footer=footer(root, homepage=not route), content=content, body_class=" news-home" if not route else "", main_class="article-main" if post else "platform-main",
@@ -438,8 +440,11 @@ def section(title, intro, body=""):
 
 
 def web_url(value):
-    parts = urlsplit(value)
-    return value if parts.scheme in {"https", "http"} and parts.hostname else ""
+    try:
+        parts = urlsplit(value)
+        return value if parts.scheme in {"https", "http"} and parts.hostname else ""
+    except ValueError:
+        return ""
 
 
 def author_url(post):
@@ -625,7 +630,7 @@ def article(post, collection, posts, page=page, *, published=None, featured=()):
             )
     topic_items = "".join(f'<li>{escape(tag)}</li>' for tag in tags)
     topics = f'<section class="reading-topics"><h2>Topics</h2><ul>{topic_items}</ul></section>' if topic_items else ""
-    kind = "Analysis" if post.get("homeAnalysis") else (
+    kind = "Community contribution" if post.get("community") else "Analysis" if post.get("homeAnalysis") else (
         SOFTWARE_FORMATS.get(post.get("softwareFormat")) or GADGET_FORMATS.get(post.get("gadgetFormat"))
         or ARTICLE_TYPES.get(post.get("articleType", ""))
     )
@@ -1314,6 +1319,8 @@ def listing_metadata(post):
 
 
 def author_mark(post):
+    if avatar := post.get("authorAvatar"):
+        return f'<img class="author-mark" src="{escape(avatar)}" alt="" width="30" height="30" loading="lazy" referrerpolicy="no-referrer">'
     initials = "".join(word[0] for word in post["author"].split()[:2]).upper()
     return f'<span class="author-mark" aria-hidden="true">{escape(initials)}</span>'
 
@@ -1322,6 +1329,7 @@ def feed_card(post):
     url = "/" + post["url"]
     href = escape(url)
     photo = listing_image(post, "feed-card-image", sizes="(max-width: 600px) 30vw, 175px")
+    source = "Community" if post.get("community") else "Editorial"
     author = escape(post["author"])
     if profile := author_url(post):
         author = f'<a href="{escape(profile)}">{author}</a>'
@@ -1329,7 +1337,7 @@ def feed_card(post):
     return (
         '<article class="feed-card"><div class="post-identity">' + author_mark(post)
         + f'<div><span class="post-author">{author}</span>'
-        f'<p class="post-meta">Editorial <span aria-hidden="true">·</span> {escape(post["category"])} {post_date(post)}</p></div></div>'
+        f'<p class="post-meta">{source} <span aria-hidden="true">·</span> {escape(post["category"])} {post_date(post)}</p></div></div>'
         '<div class="post-content"><div class="post-copy">'
         f'<h3><a href="{href}">{escape(post["title"])}</a></h3>'
         f'<p class="feed-card-summary">{escape(post["excerpt"])}</p></div>{photo}</div>'
@@ -1404,7 +1412,7 @@ def home_edition(published):
         topics = set(collection["topics"])
         matching = (
             post["url"] for post in published
-            if topics.intersection(tag.casefold() for tag in (
+            if not post.get("community") and topics.intersection(tag.casefold() for tag in (
                 post.get("categories", ()) if post.get("managed") else post.get("homeTopics", ())
             ))
         )

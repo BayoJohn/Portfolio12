@@ -27,6 +27,7 @@ class ProviderFixture:
     auth_ready = True
     admin_ids = {ADMIN}
     accounts_ready = False
+    community_ready = False
 
     def __init__(self):
         self.sessions = {}
@@ -155,7 +156,7 @@ class PublishingTest(unittest.TestCase):
         self.addCleanup(mock_backend.stop)
         self.cookie = ""
 
-    def request(self, path, form=None, *, cookie=None, origin=None, upload=None):
+    def request(self, path, form=None, *, cookie=None, origin=None, upload=None, accept=""):
         captured = {}
         content_type = "application/x-www-form-urlencoded"
         payload = urlencode(form or {}).encode()
@@ -175,6 +176,7 @@ class PublishingTest(unittest.TestCase):
             "PATH_INFO": path.partition("?")[0], "QUERY_STRING": path.partition("?")[2],
             "REQUEST_METHOD": "GET" if form is None else "POST",
             "HTTP_ORIGIN": publishing.ORIGIN if origin is None else origin,
+            "HTTP_ACCEPT": accept,
             "HTTP_COOKIE": self.cookie if cookie is None else cookie,
             "CONTENT_LENGTH": str(len(payload)), "CONTENT_TYPE": content_type, "wsgi.input": BytesIO(payload),
         }, start))

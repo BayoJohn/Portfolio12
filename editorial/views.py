@@ -26,7 +26,7 @@ def login(error=""):
                   '<button>Sign in</button></form>')
 
 
-def dashboard(rows):
+def dashboard(rows, *, community=False):
     counts = "".join(f'<div><dt>{label}</dt><dd>{sum(row["status"] == status for row in rows)}</dd></div>'
                      for status, label in (("published", "Published"), ("draft", "Drafts"), ("review", "In review")))
     items = "".join(
@@ -36,7 +36,8 @@ def dashboard(rows):
     )
     return layout("Article dashboard",
                   '<p><a class="button" href="/admin/articles/new/">New article</a></p>'
-                  f'<dl class="counts">{counts}</dl><h2>Articles by last update</h2>'
+                  + ('<p><a class="button" href="/admin/community/">Community moderation</a></p>' if community else "")
+                  + f'<dl class="counts">{counts}</dl><h2>Articles by last update</h2>'
                   + (f'<ul class="article-list">{items}</ul>' if items else '<p>No dashboard articles yet.</p>')
                   + '<p>Existing Markdown articles remain available in the public archive.</p>', logged_in=True)
 

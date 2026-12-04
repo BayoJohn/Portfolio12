@@ -39,6 +39,7 @@ class Backend:
         self.ready = bool(parsed.scheme == "https" and parsed.hostname and not parsed.path and
                           not parsed.username and not parsed.query and not parsed.fragment and self.secret)
         self.accounts_ready = self.ready and bool(self.public_key) and os.environ.get("PUBLIC_ACCOUNTS_ENABLED") == "1"
+        self.community_ready = self.accounts_ready and os.environ.get("MEMBER_PUBLISHING_ENABLED") == "1"
         self.auth_ready = self.ready and bool(self.public_key and self.admin_ids - {""})
 
     def request(self, path, method="GET", *, data=None, key=None, token=None, binary=False):
@@ -94,12 +95,17 @@ class Backend:
         return self.request("/rest/v1/reader_profiles?" + urlencode(filters), method,
                             key=self.public_key, token=token, data=data)
 
+    def community_articles(self, method="GET", *, query=None, token=None, data=None):
+        return self.request("/rest/v1/community_articles?" + urlencode(query or {}), method,
+                            key=self.public_key if token else None, token=token, data=data)
+
     def delete_account(self, user_id):
         self.request("/auth/v1/admin/users/" + user_id, "DELETE")
 
-    def image(self, image_id, method="GET", data=None):
+    def image(self, image_id, method="GET", data=None, *, owner=None):
         kind = "authenticated/" if method == "GET" else ""
-        return self.request(f"/storage/v1/object/{kind}editorial-images/{image_id}.webp",
+        prefix = f"community/{owner}/" if owner else ""
+        return self.request(f"/storage/v1/object/{kind}editorial-images/{prefix}{image_id}.webp",
                             method, data=data, binary=method == "GET")
 
     def articles(self, *, published=False):

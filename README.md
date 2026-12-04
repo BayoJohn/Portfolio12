@@ -241,6 +241,31 @@ the following against the actual services before enabling production accounts:
 - Check disabled and enabled navigation on desktop and mobile, with and without a
   reader session. Exercise the edge rate limit using disposable staging requests.
 
+### Member publishing rollout
+
+Member publishing is gated by `MEMBER_PUBLISHING_ENABLED` and the existing public
+accounts flag. Leave it off while verifying the production account flow.
+
+1. Register from a fresh email address, receive the Resend-backed code, and save a public
+   profile. Verify the profile from a signed-out browser. Confirm this account cannot enter Studio.
+2. In the existing Supabase project, confirm migration 002 is applied. Review and execute
+   the exact SQL in [`migrations/003_member_publishing.sql`](migrations/003_member_publishing.sql)
+   once. It creates the community article table, ownership policies, and approval trigger.
+   It reuses the private editorial image bucket with a separate member-owned object prefix.
+3. Confirm migration 003 succeeded before deploying dependent code. In Vercel Production,
+   set `MEMBER_PUBLISHING_ENABLED=1` for the deployment from `main`. A signed-out request
+   to `/account/status/` should report `enabled: true` and `memberPublishing: true`.
+4. Sign in as the test member, create a draft, upload a cover, save, preview and submit.
+   Check the private article and image with a second member and a signed-out browser.
+   Approve the submission with a different administrator under Studio → Community moderation.
+   Verify the article and its image on the homepage, chosen category, search and profile.
+   Edit the draft again and confirm the approved version remains live until the new revision
+   is approved. Unpublish and confirm the article and image immediately return HTTP 404.
+
+Member cover uploads accept JPEG, PNG and WebP and are normalized server-side. Inline
+images use Markdown with an image URL. Public pages read only the approved snapshot,
+and author identity comes from the member’s public profile.
+
 ### Archive ownership and community design
 
 Markdown remains the source of truth for existing articles. Studio reserves Markdown
