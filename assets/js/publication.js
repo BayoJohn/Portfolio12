@@ -1,80 +1,126 @@
 (function () {
   'use strict';
 
-  var menu = document.querySelector('.publication-menu');
-  var navigation = document.getElementById('site-navigation');
-  var mobile = window.matchMedia('(max-width: 1080px)');
-
-  function setMenu(open) {
-    menu.setAttribute('aria-expanded', String(open));
-    navigation.hidden = mobile.matches && !open;
-  }
+  const menu = document.querySelector('[data-nav-toggle]');
+  const navigation = document.getElementById('site-navigation');
+  const mobile = window.matchMedia('(max-width: 860px)');
 
   if (menu && navigation) {
+    let desktopOpen = true;
+    try { desktopOpen = localStorage.getItem('site-navigation') !== 'collapsed'; } catch (error) {}
+
+    function setNavigation(open) {
+      menu.setAttribute('aria-expanded', String(open));
+      navigation.hidden = !open;
+    }
+
+    function syncNavigation() {
+      if (mobile.matches && navigation.contains(document.activeElement)) menu.focus();
+      setNavigation(!mobile.matches && desktopOpen);
+    }
+
     menu.hidden = false;
-    setMenu(false);
+    syncNavigation();
     menu.addEventListener('click', function () {
-      var open = menu.getAttribute('aria-expanded') !== 'true';
-      setMenu(open);
-      if (open) navigation.querySelector('a').focus();
+      const open = navigation.hidden;
+      setNavigation(open);
+      if (mobile.matches) {
+        if (open) navigation.querySelector('a').focus();
+      } else {
+        desktopOpen = open;
+        try { localStorage.setItem('site-navigation', open ? 'expanded' : 'collapsed'); } catch (error) {}
+      }
     });
-    menu.closest('header').addEventListener('keydown', function (event) {
-      if (event.key === 'Escape' && menu.getAttribute('aria-expanded') === 'true') {
-        setMenu(false);
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape' && mobile.matches && !navigation.hidden) {
+        setNavigation(false);
         menu.focus();
       }
     });
-    navigation.addEventListener('click', function (event) {
-      var link = event.target.closest('a');
-      if (!mobile.matches || !link || !link.hash || link.pathname !== window.location.pathname) return;
-      setMenu(false);
-      var target = document.getElementById(link.hash.slice(1));
-      if (target) {
-        target.tabIndex = -1;
-        target.focus({ preventScroll: true });
+    document.addEventListener('click', function (event) {
+      if (mobile.matches && !navigation.hidden && !navigation.contains(event.target) && !menu.contains(event.target)) {
+        if (navigation.contains(document.activeElement)) menu.focus();
+        setNavigation(false);
       }
     });
-    mobile.addEventListener('change', function () { setMenu(false); });
+    navigation.addEventListener('click', function (event) {
+      const link = event.target.closest('a');
+      if (!mobile.matches || !link || !link.hash || link.pathname !== window.location.pathname) return;
+      setNavigation(false);
+      menu.focus({ preventScroll: true });
+    });
+    mobile.addEventListener('change', syncNavigation);
   }
 
-  if (navigation) {
+  const accountRegion = document.querySelector('[data-app-account]');
+  if (accountRegion) {
     fetch('/account/status/', { cache: 'no-store', credentials: 'same-origin' })
-      .then(function (response) { return response.ok ? response.json() : null; })
-      .then(function (account) {
-        if (!account || !account.enabled) return;
-        function accountLink(label, path) {
-          var link = document.createElement('a');
-          link.href = '/account/' + path + '/';
+      .then(response => response.ok ? response.json() : null)
+      .then(account => {
+        if (!account) return;
+        function accountLink(label, path, className) {
+          const link = document.createElement('a');
+          link.href = path;
           link.textContent = label;
+          if (className) link.className = className;
           return link;
         }
-        if (account.signedIn) {
-          var disclosure = document.createElement('details');
-          var summary = document.createElement('summary');
-          summary.textContent = 'Account';
-          var signOut = document.createElement('form');
-          signOut.method = 'post';
-          signOut.action = '/account/sign-out/';
-          var submit = document.createElement('button');
-          submit.textContent = 'Sign out';
-          signOut.append(submit);
-          disclosure.className = 'reader-account-menu';
-          var actions = document.createElement('div');
-          actions.className = 'reader-account-actions';
-          actions.append(accountLink('Account settings', 'settings'), signOut);
-          disclosure.append(summary, actions);
-          disclosure.addEventListener('keydown', function (event) {
-            if (event.key !== 'Escape' || !disclosure.open) return;
-            event.stopPropagation();
-            disclosure.open = false;
-            summary.focus();
-          });
-          navigation.append(disclosure);
-        } else {
-          navigation.append(accountLink('Sign in', 'sign-in'), accountLink('Create account', 'register'));
+        if (account.canCreate) {
+          const create = accountLink('Create article', '/admin/articles/new/', 'app-create');
+          create.setAttribute('aria-label', 'Create article');
+          const icon = document.createElement('i');
+          icon.className = 'fas fa-plus';
+          icon.setAttribute('aria-hidden', 'true');
+          const label = document.createElement('span');
+          label.textContent = create.textContent;
+          create.replaceChildren(icon, label);
+          accountRegion.append(create);
         }
+        if (!account.enabled) return;
+        if (!account.signedIn) {
+          accountRegion.append(
+            accountLink('Sign in', '/account/sign-in/', 'app-sign-in'),
+            accountLink('Join', '/account/register/', 'app-join')
+          );
+          return;
+        }
+        const disclosure = document.createElement('details');
+        const summary = document.createElement('summary');
+        summary.textContent = 'Profile';
+        const signOut = document.createElement('form');
+        signOut.method = 'post';
+        signOut.action = '/account/sign-out/';
+        const submit = document.createElement('button');
+        submit.textContent = 'Sign out';
+        signOut.append(submit);
+        disclosure.className = 'reader-account-menu';
+        const actions = document.createElement('div');
+        actions.className = 'reader-account-actions';
+        actions.append(accountLink('Account settings', '/account/settings/'), signOut);
+        disclosure.append(summary, actions);
+        disclosure.addEventListener('keydown', event => {
+          if (event.key !== 'Escape' || !disclosure.open) return;
+          event.stopPropagation();
+          disclosure.open = false;
+          summary.focus();
+        });
+        accountRegion.append(disclosure);
       })
       .catch(function () {});
+  }
+
+  const resources = document.getElementById('topic-resources');
+  if (resources) {
+    function revealResource() {
+      const target = document.getElementById(location.hash.slice(1));
+      if (target && resources.contains(target)) {
+        resources.open = true;
+        if (target !== resources) target.scrollIntoView();
+      }
+    }
+    resources.open = new URLSearchParams(location.search).has('topic');
+    revealResource();
+    window.addEventListener('hashchange', revealResource);
   }
 
   var editionDate = document.querySelector('[data-edition-date]');
@@ -96,6 +142,8 @@
     function showResults() {
       var query = new URLSearchParams(window.location.search).get('q') || '';
       input.value = query;
+      const globalSearch = document.getElementById('app-query');
+      if (globalSearch) globalSearch.value = query;
       var terms = query.toLowerCase().trim().split(/\s+/);
       var count = 0;
       results.forEach(function (article) {

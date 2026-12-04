@@ -1,47 +1,15 @@
-<div class="community-shell">
-    <nav class="community-navigation" aria-label="Explore StackedByBayo">
-        <ul>
-            <li><a href="./" aria-current="page"><i class="fas fa-home" aria-hidden="true"></i> Home</a></li>
-            <li><a href="search/"><i class="fas fa-compass" aria-hidden="true"></i> Explore</a></li>
-            <li><a href="#community-topics"><i class="fas fa-hashtag" aria-hidden="true"></i> Topics</a></li>
-            <li><a href="academy/"><i class="fas fa-graduation-cap" aria-hidden="true"></i> Tech Academy</a></li>
-        </ul>
-    </nav>
-
-    <div class="community-main">
-        <div class="community-intro">
-            <h1>Technology. Explained.</h1>
-            <p>Independent reporting, practical guides and perspectives on technology.</p>
-        </div>
-        $featured
-
-        <section id="latest" class="community-section" aria-labelledby="latest-title">
-            <div class="community-section-heading">
-                <h2 id="latest-title">Latest Stories</h2>
-                <a href="search/">Search the archive</a>
-            </div>
-            <div class="community-feed" id="edition-feed" data-edition-feed>$feed</div>
-            <button class="community-button" type="button" aria-controls="edition-feed" data-edition-more hidden>Load more stories</button>
-            <p class="sr-only" role="status" data-edition-status></p>
-        </section>
-
-        <section class="community-panel community-external newsroom-external" aria-labelledby="around-tech" data-external-news>
-            <div class="community-section-heading">
-                <h2 id="around-tech">Around Tech</h2>
-                <a href="blog/#around-tech">Headlines archive</a>
-            </div>
+<div class="stream-layout">
+    <div class="stream-column">
+        <h1 class="sr-only">StackedByBayo home feed</h1>
+        <div id="latest">$feed</div>
+        <section class="stream-external newsroom-external" aria-labelledby="around-tech" data-external-news>
+            <h2 id="around-tech">Around Tech</h2>
             <p class="newsroom-external-status" role="status" data-external-status>No recent external headlines are available.</p>
             <ul class="newsroom-external-list" data-external-list></ul>
             <button class="newsroom-load-more" type="button" data-external-more hidden>Load more headlines</button>
         </section>
     </div>
-
-    <aside class="community-aside" aria-label="Discovery">
-        <section id="community-topics" class="community-panel" aria-labelledby="community-topics-title">
-            <h2 id="community-topics-title">Topics</h2>
-            <ul class="community-topics">$topics</ul>
-        </section>
-        $picks
-        $collections
+    <aside class="stream-aside" aria-label="Discovery">
+        $discovery
     </aside>
 </div>

@@ -6,6 +6,7 @@ from functools import lru_cache
 from hashlib import sha256
 from http import HTTPStatus
 from http.cookies import CookieError, SimpleCookie
+import json
 import logging
 import os
 import re
@@ -498,10 +499,13 @@ def edit_profile(service, session, user, profile, form):
 def route_account(path, method, env, service):
     action = path.removeprefix("/account/").strip("/")
     if action == "status" and method == "GET":
-        if not service.accounts_ready:
-            return respond(200, '{"enabled":false}', "application/json")
-        _, user = verified_session(env, service, READER_SESSION, "reader")
-        return respond(200, '{"enabled":true,"signedIn":' + ("true" if user else "false") + '}', "application/json")
+        capabilities = {"enabled": service.accounts_ready}
+        if service.accounts_ready:
+            _, user = verified_session(env, service, READER_SESSION, "reader")
+            capabilities["signedIn"] = bool(user)
+        if service.auth_ready and admin_session(env, service):
+            capabilities["canCreate"] = True
+        return respond(200, json.dumps(capabilities, separators=(",", ":")), "application/json")
     if not service.accounts_ready:
         raise Rejected(404, "Page not found.")
     if path.startswith("/members/"):
