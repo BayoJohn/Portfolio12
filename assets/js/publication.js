@@ -65,6 +65,7 @@
           if (className) link.className = className;
           return link;
         }
+        if (!account.enabled || account.signedIn) accountRegion.replaceChildren();
         if (account.canCreate) {
           const create = accountLink('Create article', '/admin/articles/new/', 'app-create');
           create.setAttribute('aria-label', 'Create article');
@@ -74,13 +75,14 @@
           const label = document.createElement('span');
           label.textContent = create.textContent;
           create.replaceChildren(icon, label);
-          accountRegion.append(create);
+          accountRegion.prepend(create);
         }
         if (!account.enabled) return;
         if (!account.signedIn) {
+          if (accountRegion.querySelector(".app-sign-in")) return;
           accountRegion.append(
-            accountLink('Sign in', '/account/sign-in/', 'app-sign-in'),
-            accountLink('Join', '/account/register/', 'app-join')
+            accountLink('Log in', '/account/sign-in/', 'app-sign-in'),
+            accountLink('Sign up', '/account/register/', 'app-join')
           );
           return;
         }

@@ -182,6 +182,34 @@ project and its own canonical HTTPS origin.
    recently first-published article wins. The default homepage edition still comes
    from `content/home-edition.json`.
 
+### Diagnose missing Log in or Sign up controls
+
+- In a signed-out browser, open `https://stackedbybayo.site/account/status/`. The expected result is
+  `{"enabled":true,"signedIn":false}`. A response of `{"enabled":false}` means the active deployment
+  lacks `PUBLIC_ACCOUNTS_ENABLED=1` or a required Supabase setting. In Vercel, check the **Production**
+  scope for `PUBLIC_ACCOUNTS_ENABLED`, `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` and
+  `SUPABASE_SERVICE_ROLE_KEY`. Set the flag to `1` after completing the rollout checks above.
+  Deploy or redeploy from `main` after editing the settings. An HTTP 404 on the status endpoint points
+  to a deployment or route mismatch, so verify the production deployment includes the account routes in
+  `vercel.json`.
+- If the status is enabled but verification, login or profile saving fails, check Supabase Auth and API
+  logs for the request. Make sure Email signups and email confirmations are enabled, confirm the
+  existing Resend SMTP settings, and check that both email templates render `{{ .Token }}`.
+- Use read-only SQL in Supabase to check for the schema from `migrations/002_studio_and_accounts.sql`.
+
+  ```sql
+  select to_regclass('public.reader_profiles') as reader_profiles,
+         to_regclass('public.account_roles') as account_roles,
+         exists (
+           select 1 from information_schema.columns
+           where table_schema = 'public' and table_name = 'editorial_sessions' and column_name = 'purpose'
+         ) as has_session_purpose;
+  ```
+
+  Both table names should be present and `has_session_purpose` should be true. If migration 002 was
+  never applied, apply the existing migration once after confirming migration 001 is present. If only
+  some objects are present, review the schema before applying anything. This release adds no migration.
+
 ### Verification
 
 ```sh

@@ -44,12 +44,12 @@ class Backend:
     def request(self, path, method="GET", *, data=None, key=None, token=None, binary=False):
         if not self.ready:
             raise ServiceError(503)
-        headers = {"apikey": key or self.secret}
-        if token or not key:
-            # Legacy service-role JWTs use Authorization. New server secrets use apikey.
-            bearer = token or (self.secret if self.secret.startswith("ey") else "")
-            if bearer:
-                headers["Authorization"] = "Bearer " + bearer
+        api_key = key or self.secret
+        headers = {"apikey": api_key}
+        # Legacy JWT API keys can authenticate as their role. Modern keys only go in apikey.
+        bearer = token or (api_key if api_key.startswith("ey") else "")
+        if bearer:
+            headers["Authorization"] = "Bearer " + bearer
         if data is not None:
             if isinstance(data, bytes):
                 headers["Content-Type"] = "image/webp"
@@ -88,8 +88,10 @@ class Backend:
         return self.request("/auth/v1/" + endpoint, method, key=self.public_key, data=data, token=token)
 
     def profile(self, key, value, *, token=None, method="GET", data=None):
-        query = urlencode({key: "eq." + value}) if key else ""
-        return self.request("/rest/v1/reader_profiles?" + query, method,
+        filters = {key: "eq." + value} if key else {}
+        if not token:
+            filters["select"] = "username,display_name,avatar_url,biography,interests,created_at"
+        return self.request("/rest/v1/reader_profiles?" + urlencode(filters), method,
                             key=self.public_key, token=token, data=data)
 
     def delete_account(self, user_id):

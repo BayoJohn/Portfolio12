@@ -1,5 +1,6 @@
 import importlib
 import json
+import os
 import re
 from html.parser import HTMLParser
 from io import BytesIO
@@ -10,7 +11,7 @@ from urllib.parse import urlencode
 
 from PIL import Image
 
-from editorial.backend import ServiceError, optimize_image
+from editorial.backend import Backend, ServiceError, optimize_image
 
 publishing = importlib.import_module("api.publishing")
 MEMBER = "c7000000-0000-4000-a000-000000000011"
@@ -32,6 +33,7 @@ class ProviderFixture:
         self.roles = {ADMIN: "administrator"}
         self.member = None
         self.profiles = {}
+        self.codes = set()
         self.last_auth = None
         self.rows = {}
         self.cats = {CATEGORY: {"id": CATEGORY, "name": "Artificial Intelligence", "section": "ai"}}
@@ -64,9 +66,13 @@ class ProviderFixture:
         if endpoint == "signup":
             self.member = {"id": MEMBER, "email": data["email"]}
             self.member_password = data["password"]
+            self.codes.add("email")
+        elif endpoint in {"resend", "recover"}:
+            self.codes.add("email" if endpoint == "resend" else "recovery")
         elif endpoint == "verify":
-            if data["token"] != "123456":
+            if data["token"] != "123456" or data["type"] not in self.codes:
                 raise ServiceError(403)
+            self.codes.remove(data["type"])
             self.member["email_confirmed_at"] = "confirmed"
             return self.member_session()
         elif endpoint == "user":
@@ -76,6 +82,8 @@ class ProviderFixture:
         if method in {"POST", "PATCH"}:
             if token != "reader-token" or (method == "PATCH" and value != MEMBER):
                 raise ServiceError(403)
+            if any(row["username"] == data["username"] and owner != MEMBER for owner, row in self.profiles.items()):
+                raise ServiceError(409)
             self.profiles[MEMBER] = dict(data, user_id=MEMBER, created_at="2026-11-26")
             return [self.profiles[MEMBER]]
         return [row for row in self.profiles.values() if row.get(key) == value]
@@ -387,29 +395,50 @@ class PublishingTest(unittest.TestCase):
     def test_reader_account_lifecycle_and_studio_boundary(self):
         self.assertEqual(self.request("/account/register/")[0], 404)
         self.assertEqual(self.request("/account/status/")[2], b'{"enabled":false}')
+        self.assertNotIn(b'class="app-sign-in"', self.request("/")[2])
         self.service.accounts_ready = True
+        home = self.request("/")[2]
+        self.assertIn(b'href="/account/sign-in/">Log in', home)
+        self.assertIn(b'href="/account/register/">Sign up', home)
         credentials = {"email": MEMBER_EMAIL, "password": "original-password", "role": "administrator"}
         self.assertEqual(self.request("/account/register/", credentials, origin="https://other.test")[0], 403)
-        self.assertEqual(self.request("/account/register/", credentials)[0], 200)
+        status, _, signup = self.request("/account/register/", credentials)
+        self.assertEqual(status, 200)
+        self.assertIn(f'value="{MEMBER_EMAIL}"'.encode(), signup)
         self.assertNotIn("role", self.service.last_auth[2])
         self.assertEqual(self.request("/account/resend/", {"email": MEMBER_EMAIL})[0], 200)
         self.assertEqual(self.service.last_auth[0], "resend")
         self.assertEqual(self.request("/account/sign-in/", credentials)[0], 401)
         self.assertEqual(self.request("/account/verify/", {"email": MEMBER_EMAIL, "code": "000000"})[0], 400)
-        self.assertEqual(self.request("/account/verify/", {"email": MEMBER_EMAIL, "code": "123456"})[0], 303)
-        status, headers, _ = self.request("/account/sign-in/", credentials)
+        verify = {"email": MEMBER_EMAIL, "code": "123456"}
+        status, headers, _ = self.request("/account/verify/", verify)
+        self.assertEqual(status, 303)
+        self.assertEqual(headers["Location"], "/account/settings/")
+        self.assertEqual(self.request("/account/verify/", verify)[0], 400)
         self.assertEqual(status, 303)
         self.assertIn("Secure; HttpOnly; SameSite=Strict", headers["Set-Cookie"])
         self.cookie = headers["Set-Cookie"].split(";")[0]
         self.assertIn(b'"signedIn":true', self.request("/account/status/")[2])
         self.assertNotIn("canCreate", json.loads(self.request("/account/status/")[2]))
+        self.assertNotIn(b'class="app-sign-in"', self.request("/")[2])
+        self.assertEqual(self.request("/account/settings/")[0], 200)
         disguised = self.cookie.replace(publishing.READER_SESSION, publishing.SESSION)
         self.assertEqual(self.request("/admin/articles/new/", {}, cookie=disguised)[0], 303)
         self.assertEqual(self.request("/admin/login/", credentials)[0], 401)
         settings = {"username": "tech_reader", "display_name": "<Reader>", "biography": "<script>bad</script>",
                     "interests": "Linux", "user_id": ADMIN, "role": "administrator", "email": "changed@example.test"}
         self.assertEqual(self.request("/account/settings/", dict(settings, avatar_url="javascript:bad"))[0], 400)
+        self.service.profiles[ADMIN] = {
+            "user_id": ADMIN, "username": "taken_name", "avatar_url": "", "display_name": "Other member",
+            "biography": "", "interests": "", "created_at": "2026-11-26",
+        }
+        self.assertEqual(self.request("/account/settings/", dict(settings, username="taken_name"))[0], 409)
         self.assertEqual(self.request("/account/settings/", settings)[0], 303)
+        self.assertIn(b'View public profile', self.request("/account/settings/")[2])
+        avatar = "https://example.test/avatar.webp"
+        self.assertEqual(self.request("/account/settings/", dict(settings, avatar_url=avatar,
+                                                                biography="Updated biography"))[0], 303)
+        self.assertEqual(self.service.profiles[ADMIN]["display_name"], "Other member")
         self.assertEqual(self.service.profiles[MEMBER]["user_id"], MEMBER)
         self.assertNotIn("role", self.service.profiles[MEMBER])
         status, _, profile = self.request("/members/tech_reader/", cookie="")
@@ -417,6 +446,8 @@ class PublishingTest(unittest.TestCase):
         self.assertIn(b"&lt;Reader&gt;", profile)
         self.assertNotIn(MEMBER_EMAIL.encode(), profile)
         self.assertNotIn(b"<script>bad", profile)
+        self.assertIn(b"Updated biography", profile)
+        self.assertIn(f'src="{avatar}"'.encode(), profile)
         self.assertEqual(self.request("/account/sign-out/", {})[0], 303)
         self.assertEqual(self.request("/account/settings/")[0], 303)
         _, headers, _ = self.request("/account/sign-in/", credentials)
@@ -424,6 +455,7 @@ class PublishingTest(unittest.TestCase):
         self.assertEqual(self.request("/account/forgot/", {"email": MEMBER_EMAIL})[0], 200)
         reset = {"email": MEMBER_EMAIL, "code": "123456", "password": "replacement-password"}
         self.assertEqual(self.request("/account/reset/", reset)[0], 303)
+        self.assertEqual(self.request("/account/reset/", reset)[0], 400)
         self.assertEqual(self.request("/account/settings/")[0], 303)
         self.assertEqual(self.request("/account/sign-in/", credentials)[0], 401)
         _, headers, _ = self.request("/account/sign-in/", reset)
@@ -431,6 +463,15 @@ class PublishingTest(unittest.TestCase):
         self.assertEqual(self.request("/account/delete/", credentials)[0], 401)
         self.assertEqual(self.request("/account/delete/", reset)[0], 303)
         self.assertEqual(self.request("/members/tech_reader/")[0], 404)
+
+    def test_public_account_gate_requires_flag_and_supabase_settings(self):
+        settings = {"SUPABASE_URL": "https://example.test", "SUPABASE_PUBLISHABLE_KEY": "public-fixture",
+                    "SUPABASE_SERVICE_ROLE_KEY": "secret-fixture", "PUBLIC_ACCOUNTS_ENABLED": "1"}
+        with patch.dict(os.environ, settings, clear=True):
+            self.assertTrue(Backend().accounts_ready)
+            for name in settings:
+                with self.subTest(name=name), patch.dict(os.environ, {name: ""}):
+                    self.assertFalse(Backend().accounts_ready)
 
     def test_upload_validation_and_unconfigured_service(self):
         with self.assertRaises(ValueError):

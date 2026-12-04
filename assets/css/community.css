@@ -293,6 +293,10 @@
   .app-brand, .app-actions, .app-account { gap: .1rem; }
   .app-icon { width: 36px; }
   .app-account > a, .app-account summary { padding-inline: .35rem; }
-  .app-account .app-join { display: none; }
   .app-account .app-create span { display: none; }
+}
+
+@media (max-width: 360px) {
+  .app-header:has(.app-create):has(.app-join) .app-actions { grid-column: 1 / -1; grid-row: 3; }
+  .publication-page:has(.app-create):has(.app-join) { --app-header-height: 148px; }
 }

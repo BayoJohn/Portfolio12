@@ -262,7 +262,7 @@ def publication_order(post):
     return post["date"], post.get("publishedAt") or ""
 
 
-def render_page(route, title, description, content, post=None):
+def render_page(route, title, description, content, post=None, *, show_account_links=False):
     missing = route == "404.html"
     active = None if missing else route.split("/", 1)[0]
     if post:
@@ -295,6 +295,8 @@ def render_page(route, title, description, content, post=None):
         article_styles="".join(f'    <link rel="stylesheet" href="{root}assets/css/{name}.css">\n' for name in (*styles, "community")),
         article_script="".join(f'    <script src="{root}assets/js/{name}.js" defer></script>\n' for name in (*scripts, "edition")),
         metadata=seo, navigation=navigation(active, bool(post)),
+        account_links=('<a class="app-sign-in" href="/account/sign-in/">Log in</a>'
+                       '<a class="app-join" href="/account/register/">Sign up</a>') if show_account_links else "",
         footer=footer(root, homepage=not route), content=content, body_class=" news-home" if not route else "", main_class="article-main" if post else "platform-main",
     )
 

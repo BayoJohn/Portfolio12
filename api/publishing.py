@@ -158,7 +158,7 @@ def stored_post(row, *, preview=False):
     }
 
 
-def public_page(path, service):
+def public_page(path, service, *, signed_in_cookie=False):
     canonical = path.removesuffix("index.html") if path.endswith("/index.html") else path
     if canonical != "/" and not canonical.endswith(("/", ".xml")):
         canonical += "/"
@@ -187,7 +187,10 @@ def public_page(path, service):
 
     def capture(route, title, description, body, post=None):
         if route in {target, "404.html"}:
-            found[route] = build.render_page(route, title, description, body, post)
+            found[route] = build.render_page(
+                route, title, description, body, post,
+                show_account_links=service.accounts_ready and not signed_in_cookie,
+            )
 
     urls = build.render_site(collections, capture, target)
     if target == "sitemap.xml":
@@ -433,6 +436,7 @@ def account_password(form, *, new=False):
 def account_action(action, form, service):
     page = account_views.page
     sends_code = action in {"register", "resend", "forgot"}
+    email = form.get("email", "").strip()[:254]
     try:
         email = account_credentials(form)
         if action == "sign-in":
@@ -454,24 +458,29 @@ def account_action(action, form, service):
             session = service.auth("verify", data={
                 "email": email, "token": code, "type": "recovery" if password else "email",
             })
-            if password:
-                service.table("sessions", "DELETE", query={"user_id": "eq." + session["user"]["id"]})
-                service.auth("user", method="PUT", token=session["access_token"], data={"password": password})
-                service.auth("logout?scope=global", token=session["access_token"])
+            if not session or not session.get("access_token") or not session.get("user", {}).get("email_confirmed_at"):
+                raise ServiceError(401)
+            if action == "verify":
+                return start_session(service, session, name=READER_SESSION, purpose="reader",
+                                     path="/account/settings/")
+            service.auth("user", method="PUT", token=session["access_token"], data={"password": password})
+            service.table("sessions", "DELETE", query={"user_id": "eq." + session["user"]["id"]})
+            service.auth("logout?scope=global", token=session["access_token"])
             return redirect("/account/sign-in/", session_cookie(name=READER_SESSION))
     except ValueError as error:
-        return respond(400, page(action, str(error)))
+        return respond(400, page(action, str(error), email=email))
     except ServiceError as error:
         if error.status == 429 and not sends_code:
-            return respond(429, page(action, "Too many attempts. Try again later."))
+            return respond(429, page(action, "Too many attempts. Try again later.", email=email))
         if error.status not in {400, 401, 403, 422, 429}:
             raise
         if not sends_code:
             message = ("Sign-in failed. Check your credentials and verify your email." if action == "sign-in" else
                        "The code or password was rejected. Check the details or request a new code.")
-            return respond(400 if action != "sign-in" else 401, page(action, message))
+            return respond(400 if action != "sign-in" else 401, page(action, message, email=email))
     next_action = "reset" if action == "forgot" else "verify"
-    return respond(200, page(next_action, "If this request is available for the address, an email code will arrive shortly."))
+    return respond(200, page(next_action, "If this request is available for the address, an email code will arrive shortly.",
+                             email=email))
 
 
 def edit_profile(service, session, user, profile, form):
@@ -485,8 +494,10 @@ def edit_profile(service, session, user, profile, form):
         avatar = data["avatar_url"]
         if avatar and not re.fullmatch(r"https://[a-zA-Z0-9.-]+(?::[0-9]{1,5})?(?:[/?#][^\s\\]*)?", avatar):
             raise ValueError("Enter a direct HTTPS image URL.")
-        service.profile("user_id" if profile else None, user["id"], token=session["access_token"],
-                        method="PATCH" if profile else "POST", data=data)
+        updated = service.profile("user_id" if profile else None, user["id"], token=session["access_token"],
+                                  method="PATCH" if profile else "POST", data=data)
+        if not updated:
+            raise ServiceError(409)
     except ValueError as error:
         return respond(400, account_views.settings(user, data, str(error)))
     except ServiceError as error:
@@ -575,7 +586,7 @@ def route(env, path, method, service):
         return route_admin(path, method, env, service)
     if path.startswith(("/account/", "/members/")):
         return route_account(path, method, env, service)
-    return public_page(path, service)
+    return public_page(path, service, signed_in_cookie=bool(cookie_token(env, READER_SESSION)))
 
 
 def app(env, start_response):

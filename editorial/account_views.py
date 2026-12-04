@@ -2,18 +2,18 @@
 from editorial.views import layout, text
 
 ROOT = "/account/"
-EMAIL = '<label>Email<input type="email" name="email" autocomplete="email" maxlength="254" required></label>'
+EMAIL = '<label>Email<input type="email" name="email" autocomplete="email" value="{email}" maxlength="254" required></label>'
 PASSWORD = '<label>Password<input type="password" name="password" autocomplete="current-password" maxlength="512" required></label>'
 NEW_PASSWORD = ('<label>New password<input type="password" name="password" autocomplete="new-password" '
                 'minlength="12" maxlength="72" required></label>')
 CODE = ('<label>Email code<input name="code" inputmode="numeric" autocomplete="one-time-code" '
         'pattern="[0-9]{6,8}" required></label>')
 ACTIONS = {
-    "sign-in": ("Sign in", EMAIL + PASSWORD, '<a href="/account/forgot/">Forgot password?</a> · '
-                                             '<a href="/account/register/">Create account</a>'),
-    "register": ("Create account", EMAIL + NEW_PASSWORD, '<a href="/account/verify/">Enter a verification code</a>'),
+    "sign-in": ("Log in", EMAIL + PASSWORD, '<a href="/account/forgot/">Forgot password?</a> · '
+                                             '<a href="/account/register/">Sign up</a>'),
+    "register": ("Sign up", EMAIL + NEW_PASSWORD, '<a href="/account/verify/">Enter a verification code</a>'),
     "verify": ("Verify email", EMAIL + CODE, '<a href="/account/resend/">Request a new verification code</a> · '
-                                      '<a href="/account/sign-in/">Sign in</a>'),
+                                      '<a href="/account/sign-in/">Log in</a>'),
     "resend": ("Request verification code", EMAIL, '<a href="/account/verify/">Enter a verification code</a>'),
     "forgot": ("Request reset code", EMAIL, '<a href="/account/reset/">Enter a password reset code</a>'),
     "reset": ("Reset password", EMAIL + CODE + NEW_PASSWORD, '<a href="/account/forgot/">Request a new code</a>'),
@@ -22,7 +22,7 @@ ACTIONS = {
 PROFILE_FIELDS = (
     ("username", "Public username", 30, True),
     ("display_name", "Display name", 80, True),
-    ("avatar_url", "Avatar HTTPS URL", 1000, False),
+    ("avatar_url", "Profile picture URL (HTTPS)", 1000, False),
     ("biography", "Biography", 600, False),
     ("interests", "Technology interests", 300, False),
 )
@@ -32,8 +32,9 @@ def alert(message):
     return f'<p role="status">{text(message)}</p>' if message else ""
 
 
-def page(action, message=""):
+def page(action, message="", *, email=""):
     label, controls, links = ACTIONS[action]
+    controls = controls.replace("{email}", text(email))
     title = {"forgot": "Forgot password", "delete": "Delete account"}.get(action, label)
     if action == "delete":
         message = message or "Confirm your password to permanently delete your account and public profile."
