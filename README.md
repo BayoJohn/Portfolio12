@@ -241,10 +241,13 @@ the following against the actual services before enabling production accounts:
 - Check disabled and enabled navigation on desktop and mobile, with and without a
   reader session. Exercise the edge rate limit using disposable staging requests.
 
-### Member publishing rollout
+### Archived member publishing rollout
 
-Member publishing is gated by `MEMBER_PUBLISHING_ENABLED` and the existing public
-accounts flag. Leave it off while verifying the production account flow.
+The publication's current strategy pauses public member publishing. Keep
+`MEMBER_PUBLISHING_ENABLED=0` for production. Accounts and public profiles are
+independent of that flag. The existing member publishing code, migration and
+moderation procedures below are retained for reference if a selected-contributor
+program is approved. Do not enable the flag for public registration.
 
 1. Register from a fresh email address, receive the Resend-backed code, and save a public
    profile. Verify the profile from a signed-out browser. Confirm this account cannot enter Studio.

@@ -186,33 +186,15 @@ def metadata(route, title, description, post=None):
     return "\n    ".join(tags)
 
 
-TOPIC_ICONS = dict(zip(
-    ("blog", "cybersecurity", "ai", "reviews", "software", "academy"),
-    ("newspaper", "shield-alt", "microchip", "mobile-alt", "laptop-code", "graduation-cap"),
-))
-
-
 def navigation(active, article_page=False):
-    topics = [(route, label, TOPIC_ICONS[route]) for route, label, _ in COVERAGE if route != "academy"]
-    groups = (
-        ("Discover", [("", "Home", "home"), ("search", "Explore", "compass"),
-                      ("search/#search-results", "All Articles", "list")]),
-        ("Technology", [*topics, ("software/#linux", "Linux", "terminal"),
-                        ("academy/#networking", "Networking", "network-wired"),
-                        ("academy/#devops", "Cloud & DevOps", "cloud")]),
-        ("StackedByBayo", [("academy", "Tech Academy", "graduation-cap"),
-                         ("about", "About", "info-circle")]),
-    )
-    sections = []
-    for label, links in groups:
-        items = []
-        for route, title, icon in links:
-            url = "/" + (route if "#" in route else route + "/" if route else "")
-            state = f' aria-current="{"location" if article_page else "page"}"' if active == route else ""
-            items.append(f'<li><a href="{url}"{state}><i class="fas fa-{icon}" aria-hidden="true"></i>'
-                         f'{escape(title)}</a></li>')
-        sections.append(f'<div class="app-nav-group"><h2>{label}</h2><ul>{"".join(items)}</ul></div>')
-    return "".join(sections)
+    items = []
+    for route, label in HEADER_NAV.items():
+        if route == "shop":
+            continue
+        url = "/" + (route + "/" if route else "")
+        state = f' aria-current="{"location" if article_page else "page"}"' if active == route else ""
+        items.append(f'<a href="{url}"{state}>{escape(label)}</a>')
+    return "\n            ".join(items)
 
 
 def contact_url(subject, body=""):
@@ -262,7 +244,7 @@ def publication_order(post):
     return post["date"], post.get("publishedAt") or ""
 
 
-def render_page(route, title, description, content, post=None, *, show_account_links=False, show_create_link=False):
+def render_page(route, title, description, content, post=None, *, show_account_links=False):
     missing = route == "404.html"
     active = None if missing else route.split("/", 1)[0]
     if post:
@@ -276,8 +258,8 @@ def render_page(route, title, description, content, post=None, *, show_account_l
     stylesheet = page_asset or ("academy" if route == "academy/" else None)
     scripts = (page_asset,) if page_asset else ()
     if not route:
-        styles = ("newsroom",)
-        scripts = ("newsroom",)
+        styles = ("newsroom", "edition")
+        scripts = ("edition", "newsroom")
     elif route == "cybersecurity/":
         styles = ("cybersecurity",)
         scripts = ("cybersecurity",)
@@ -292,13 +274,11 @@ def render_page(route, title, description, content, post=None, *, show_account_l
     return template("page").substitute(
         root=root, title=escape(f"{seo_title} | StackedByBayo" if route else f"StackedByBayo | {title}"),
         description=escape(description),
-        article_styles="".join(f'    <link rel="stylesheet" href="{root}assets/css/{name}.css">\n' for name in (*styles, "community")),
-        article_script="".join(f'    <script src="{root}assets/js/{name}.js" defer></script>\n' for name in (*scripts, "edition")),
+        article_styles="".join(f'    <link rel="stylesheet" href="{root}assets/css/{name}.css">\n' for name in (*styles, "publication-layout")),
+        article_script="".join(f'    <script src="{root}assets/js/{name}.js" defer></script>\n' for name in scripts),
         metadata=seo, navigation=navigation(active, bool(post)),
-        create_link=('<a class="app-create" href="/account/articles/new/" aria-label="Create article">'
-                     '<i class="fas fa-plus" aria-hidden="true"></i><span>Create</span></a>') if show_create_link else "",
-        account_links=('<a class="app-sign-in" href="/account/sign-in/">Log in</a>'
-                       '<a class="app-join" href="/account/register/">Sign up</a>') if show_account_links else "",
+        account_links=('<a class="publication-sign-in" href="/account/sign-in/">Log in</a>'
+                       '<a class="publication-sign-up" href="/account/register/">Sign up</a>') if show_account_links else "",
         footer=footer(root, homepage=not route), content=content, body_class=" news-home" if not route else "", main_class="article-main" if post else "platform-main",
     )
 
@@ -1140,7 +1120,7 @@ def ai_hub(posts):
     return intro, template("ai").substitute(
         intro=escape(intro), tools=tools, featured=featured, latest=latest,
         model_reading=reading(model_tags), research_reading=reading(research_tags), guide_reading=reading(guide_tags),
-    ).rstrip(), stories
+    ).rstrip()
 
 
 GADGET_INTRO = "Discover the latest devices, understand the technology behind them, and make smarter buying decisions."
@@ -1325,112 +1305,97 @@ def author_mark(post):
     return f'<span class="author-mark" aria-hidden="true">{escape(initials)}</span>'
 
 
-def feed_card(post):
-    url = "/" + post["url"]
-    href = escape(url)
-    photo = listing_image(post, "feed-card-image", sizes="(max-width: 600px) 30vw, 175px")
-    source = "Community" if post.get("community") else "Editorial"
-    author = escape(post["author"])
-    if profile := author_url(post):
-        author = f'<a href="{escape(profile)}">{author}</a>'
-    email = "mailto:?" + urlencode({"subject": post["title"], "body": ORIGIN + post["url"]}, quote_via=quote)
+def edition_story(post, variant, heading="h3"):
+    sizes = {
+        "lead": "(min-width: 1360px) 620px, (min-width: 960px) 48vw, 92vw",
+        "secondary": "(min-width: 960px) 24vw, (min-width: 581px) 45vw, 27vw",
+        "collection": "(min-width: 960px) 54vw, 92vw",
+        "row": "(min-width: 640px) 160px, 25vw",
+    }
+    media = ""
+    if variant in sizes:
+        photo = listing_image(post, "edition-photo", priority=variant == "lead", sizes=sizes[variant])
+        if photo:
+            caption = " · ".join(filter(None, (escape(post.get("imageCaption", "")), image_credit(post))))
+            credit = f'<figcaption>{caption}</figcaption>' if caption and variant in {"lead", "collection", "secondary"} else ""
+            media = f'<figure class="edition-media">{photo}{credit}</figure>'
+        elif variant == "row":
+            media = f'<div class="edition-typographic" aria-hidden="true">{escape(post["category"])}</div>'
+    label = post["category"] + (
+        " · Analysis" if post.get("homeAnalysis") else " · Opinion" if post.get("articleType") == "commentary" else ""
+    )
+    meta = listing_metadata(post) if variant in {"lead", "row"} else post_date(post)
+    summary = f'<p class="edition-deck">{escape(post["excerpt"])}</p>' if variant in {"lead", "collection", "row"} else ""
     return (
-        '<article class="feed-card"><div class="post-identity">' + author_mark(post)
-        + f'<div><span class="post-author">{author}</span>'
-        f'<p class="post-meta">{source} <span aria-hidden="true">·</span> {escape(post["category"])} {post_date(post)}</p></div></div>'
-        '<div class="post-content"><div class="post-copy">'
-        f'<h3><a href="{href}">{escape(post["title"])}</a></h3>'
-        f'<p class="feed-card-summary">{escape(post["excerpt"])}</p></div>{photo}</div>'
-        '<div class="post-actions">'
-        f'<button class="feed-share" type="button" data-copy-story="{href}" hidden><i class="fas fa-share" aria-hidden="true"></i> Share</button>'
-        '<details class="post-menu"><summary aria-label="Article options"><i class="fas fa-ellipsis-h" aria-hidden="true"></i></summary>'
-        f'<div><a href="{href}">Read article</a><a href="{escape(email)}">Share by email</a></div></details></div></article>'
+        f'<article class="edition-story edition-story-{variant}">{media}<div class="edition-copy">'
+        f'<p class="edition-kicker">{escape(label)}</p>'
+        f'<{heading}><a href="{escape(post["url"])}">{escape(post["title"])}</a></{heading}>{summary}'
+        + (f'<p class="edition-meta">{meta}</p>' if meta else "") + '</div></article>'
     )
 
 
-def article_feed(posts):
-    cards = "".join(feed_card(post) for post in posts)
+def edition_collection(key, title, stories):
+    if not stories:
+        return ""
+    first, *others = stories[:4]
     return (
-        '<section class="post-stream" id="article-feed" data-post-stream aria-labelledby="stream-title">'
-        '<div class="stream-toolbar"><h2 id="stream-title">New</h2>'
-        '<button type="button" class="stream-density" data-feed-density aria-pressed="false" hidden>'
-        '<i class="fas fa-list" aria-hidden="true"></i> Compact view</button></div>'
-        '<div id="edition-feed" data-edition-feed>'
-        + (cards or '<p>No articles have been published here yet.</p>')
-        + '</div><button class="stream-more" type="button" aria-controls="edition-feed" data-edition-more hidden>'
-        'Load more articles</button><p class="sr-only" role="status" data-edition-status></p></section>'
-    )
-
-
-def topic_hub(route, description, posts, resources):
-    label = HEADER_NAV[route]
-    return (
-        '<div class="stream-layout topic-layout"><div class="stream-column">'
-        f'<header class="topic-header"><span class="topic-mark"><i class="fas fa-{TOPIC_ICONS[route]}" aria-hidden="true"></i></span>'
-        f'<div><h1>{escape(label)}</h1><p>{escape(description)}</p></div></header>'
-        + article_feed(posts)
-        + '<details id="topic-resources" class="topic-resources" open><summary>Desk resources and collections</summary>'
-        + resources + '</details></div><aside class="stream-aside" aria-label="Topic discovery">'
-        '<section><h2>Explore this desk</h2><ul><li><a href="#article-feed">Latest articles</a></li>'
-        '<li><a href="./#topic-resources">Desk resources and collections</a></li></ul></section></aside></div>'
+        f'<section class="edition-section edition-collection edition-{key}" id="{key}" aria-labelledby="{key}-title">'
+        f'<div class="edition-section-heading"><h2 id="{key}-title">{escape(title)}</h2></div>'
+        '<div class="edition-collection-layout">' + edition_story(first, "collection")
+        + '<div class="edition-collection-list">' + "".join(edition_story(post, "brief") for post in others)
+        + '</div></div></section>'
     )
 
 
 def home_edition(published):
     config = json.loads((ROOT / "content" / "home-edition.json").read_text(encoding="utf-8"))
-    by_url = {post["url"]: post for post in published}
+    posts = [post for post in published if not post.get("community")]
+    by_url = {post["url"]: post for post in posts}
 
     def placements(rank, defaults):
         winners = {}
-        for post in sorted(published, key=lambda item: (*publication_order(item), item["url"]), reverse=True):
+        for post in sorted(posts, key=lambda item: (*publication_order(item), item["url"]), reverse=True):
             if post.get(rank):
                 winners.setdefault(post[rank], post)
         placed = {post["url"] for post in winners.values()}
-        automatic = iter(by_url[url] for url in dict.fromkeys(defaults) if url in by_url and url not in placed)
-        slots = (winners.get(position) or next(automatic, None) for position in range(1, 4))
+        urls = dict.fromkeys([*defaults, *(post["url"] for post in posts)])
+        automatic = iter(by_url[url] for url in urls if url in by_url and url not in placed)
+        slots = (winners.get(rank) or next(automatic, None) for rank in range(1, 4))
         return [post for post in slots if post]
 
-    def story_links(posts):
-        return "".join(
-            f'<li><a href="{escape(post["url"])}">{escape(post["title"])}</a></li>' for post in posts
-        )
-
-    def discovery_section(title, posts, key=""):
-        if not posts:
-            return ""
-        identifier = f' id="{key}"' if key else ""
-        return (f'<section{identifier}><h2>{title}</h2>'
-                f'<ul>{story_links(posts)}</ul></section>')
-
     leads = placements("homeFeatureRank", [config["lead"], *config["secondary"]])
-    featured = discovery_section("Featured by editors", leads)
-    picks = discovery_section("Editor’s Picks", placements("homePickRank", config["picks"]))
+    featured_urls = {post["url"] for post in leads}
+    latest = [post for post in posts if post["url"] not in featured_urls and post.get("dateTime")]
+    picks = placements("homePickRank", config["picks"])
+    news = [post for post in latest if post.get("articleType") in {"reporting", "news-summary", "security-update"}
+            or (post.get("managed") and not post.get("articleType"))]
 
-    collections = []
-    for key, title in (("chips", "The Chip Wars"), ("mobile", "The Mobile World"), ("analysis", "The Big Picture")):
+    def topic_matches(post, tags):
+        topics = post.get("categories", ()) if post.get("managed") else post.get("homeTopics", ())
+        return any(topic.casefold() in tags for topic in topics)
+
+    def collection_stories(key):
         collection = config["collections"][key]
-        topics = set(collection["topics"])
-        matching = (
-            post["url"] for post in published
-            if not post.get("community") and topics.intersection(tag.casefold() for tag in (
-                post.get("categories", ()) if post.get("managed") else post.get("homeTopics", ())
-            ))
-        )
-        urls = dict.fromkeys([*collection["featured"], *matching])
-        posts = [by_url[url] for url in urls if url in by_url][:4]
-        collections.append(discovery_section(title, posts, key))
+        order = {url: index for index, url in enumerate(collection["featured"])}
+        matches = [post for post in posts if topic_matches(post, collection["topics"])]
+        return sorted(matches, key=lambda post: order.get(post["url"], len(order)))
 
-    recent_sections = dict.fromkeys(
-        article_section(post) or post["url"].split("/", 1)[0]
-        for post in published[:16] if post.get("dateTime")
-    )
-    topic_links = "".join(
-        f'<li><a href="/{route}/">{escape(HEADER_NAV[route])}</a></li>' for route in recent_sections
-    )
-    topics = f'<section><h2>Topics in recent coverage</h2><ul>{topic_links}</ul></section>' if topic_links else ""
+    collections = {
+        key: edition_collection(key, title, collection_stories(key))
+        for key, title in (("chips", "Hardware & Chips"), ("mobile", "Gadgets & Mobile"),
+                           ("analysis", "Analysis & Opinion"))
+    }
+    guides = [post for post in posts if article_section(post) == "academy" or post["url"].startswith("academy/")]
+    education = edition_collection("academy-guides", "From Tech Academy", guides)
     return template("home").substitute(
-        feed=article_feed(post for post in published if post.get("dateTime")),
-        discovery=picks + topics + featured + "".join(collections),
+        education=education,
+        primary=edition_story(leads[0], "lead", "h1") if leads else '<h1>StackedByBayo</h1>',
+        secondary="".join(edition_story(post, "secondary", "h2") for post in leads[1:]),
+        briefing="".join(edition_story(post, "brief") for post in news[:4]),
+        feed="".join(edition_story(post, "row") for post in latest)
+        or '<p>More StackedByBayo stories are available in the <a href="blog/">Tech News archive</a>.</p>',
+        picks="".join(edition_story(post, "brief", "h4") for post in picks),
+        **collections,
     ).rstrip()
 
 
@@ -1644,17 +1609,14 @@ def render_site(collections, page=page, target=None):
         software_posts = [post for post in posts if post.get("softwareFormat")]
         intro, empty = COLLECTIONS[name]
         if name == "blog" and target in (None, "blog/"):
-            page("blog/", NAV[name], intro, topic_hub("blog", intro, blog_archive,
-                 newsroom(blog_archive, academy_posts, intro, empty)))
+            page("blog/", NAV[name], intro, newsroom(blog_archive, academy_posts, intro, empty))
         elif name == "academy" and target in (None, "academy/"):
             academy_intro = "Learn the basics of computers, networks and online security, then put them to work in Linux, IT support, cloud computing and DevOps."
             page("academy/", NAV[name], academy_intro,
-                 topic_hub("academy", academy_intro, academy_posts,
-                           academy_library(academy_posts, legacy_blog, academy_intro, empty)))
+                 academy_library(academy_posts, legacy_blog, academy_intro, empty))
         elif name == "reviews" and target in (None, "reviews/"):
             page("reviews/", "Gadgets, Reviews & Buying Guides", GADGET_INTRO,
-                 topic_hub("reviews", GADGET_INTRO, gadget_coverage(gadget_posts, legacy_blog),
-                           gadgets_hub(gadget_posts, legacy_blog, academy_posts)))
+                 gadgets_hub(gadget_posts, legacy_blog, academy_posts))
         for post in posts:
             if target is None or target == post["url"]:
                 if post.get("managed"):
@@ -1677,22 +1639,15 @@ def render_site(collections, page=page, target=None):
 
     if target in (None, "cybersecurity/"):
         page("cybersecurity/", "Cybersecurity News, Vulnerabilities & Protection", SECURITY_INTRO,
-             topic_hub("cybersecurity", SECURITY_INTRO, [post for post in published if (
-                 article_section(post) == "cybersecurity" or post.get("securityEventDate")
-             )], security_hub(published, security_snapshot())))
+             security_hub(published, security_snapshot()))
     routes.append("cybersecurity/")
     if target in (None, "ai/"):
-        ai_intro, ai_body, ai_posts = ai_hub(hub_posts("ai", shared_editorial))
-        page("ai/", "Artificial Intelligence", ai_intro, topic_hub("ai", ai_intro, ai_posts, ai_body))
+        ai_intro, ai_body = ai_hub(hub_posts("ai", shared_editorial))
+        page("ai/", "Artificial Intelligence", ai_intro, ai_body)
     routes.append("ai/")
     if target in (None, "software/"):
         software_posts = [post for post in published if not post.get("securityDesk")]
-        archive_urls = {post["url"] for post in matching_topics(
-            [post for post in software_posts if not post.get("managed")], SOFTWARE_TOPICS
-        )}
-        feed = [post for post in software_posts if article_section(post) == "software" or post["url"] in archive_urls]
-        page("software/", "Software News, Apps & Alternatives", SOFTWARE_INTRO,
-             topic_hub("software", SOFTWARE_INTRO, feed, software_hub(software_posts)))
+        page("software/", "Software News, Apps & Alternatives", SOFTWARE_INTRO, software_hub(software_posts))
     intro = "The StackedByBayo shop is coming soon."
     page("shop/", "Shop · Coming soon", intro,
          '<section class="news-wrap news-shop"><h1>Shop</h1><p>Coming soon</p></section>')
@@ -1715,7 +1670,7 @@ def render_site(collections, page=page, target=None):
 
     if target in (None, ""):
         page("", "Technology News, Analysis and Learning",
-             "Read independent technology reporting, explore the latest stories and learn practical skills with Tech Academy.",
+             "Independent technology reporting, analysis, reviews and practical guides, with an African perspective where relevant.",
              home_edition(published))
     page("404.html", "Page not found", "Find your way back to StackedByBayo.",
          section("Page not found", "The page you requested may have moved.",

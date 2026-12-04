@@ -1,5 +1,7 @@
 # StackedByBayo community platform roadmap
 
+**Archived.** StackedByBayo is an independent technology publication. Social features and public member publishing are paused. Any future contributor program will be limited to selected writers and require editorial approval.
+
 ## Phase 1 — Public experience
 
 Keep Vercel, the Python renderer, Supabase, and the existing publishing and account flows. The public catalogue combines committed Markdown and published editorial rows at their established URLs. Build the homepage around curated editorial, a chronological feed, topic navigation, and real external headlines. Share card typography, bylines, and image constraints across the homepage and category pages. Continue using the same article templates and storage endpoints. Introduce community surfaces as their underlying features ship.

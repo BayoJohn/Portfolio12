@@ -75,7 +75,7 @@
   var list = section.querySelector('[data-external-list]');
   var status = section.querySelector('[data-external-status]');
   var more = section.querySelector('[data-external-more]');
-  var batchSize = 8;
+  var batchSize = section.hasAttribute('data-external-compact') ? 4 : 8;
   var maxAge = 14 * 24 * 60 * 60 * 1000;
   var publishers = new Map([
     ['Electronic Frontier Foundation', 'eff.org'],

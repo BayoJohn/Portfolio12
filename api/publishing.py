@@ -202,7 +202,6 @@ def public_page(path, service, *, signed_in_cookie=False):
             found[route] = build.render_page(
                 route, title, description, body, post,
                 show_account_links=service.accounts_ready and not signed_in_cookie,
-                show_create_link=service.community_ready,
             )
 
     urls = build.render_site(collections, capture, target)

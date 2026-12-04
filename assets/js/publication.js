@@ -1,55 +1,40 @@
 (function () {
   'use strict';
 
-  const menu = document.querySelector('[data-nav-toggle]');
-  const navigation = document.getElementById('site-navigation');
-  const mobile = window.matchMedia('(max-width: 860px)');
+  var menu = document.querySelector('.publication-menu');
+  var navigation = document.getElementById('site-navigation');
+  var mobile = window.matchMedia('(max-width: 979px)');
+
+  function setMenu(open) {
+    menu.setAttribute('aria-expanded', String(open));
+    navigation.hidden = mobile.matches && !open;
+  }
 
   if (menu && navigation) {
-    let desktopOpen = true;
-    try { desktopOpen = localStorage.getItem('site-navigation') !== 'collapsed'; } catch (error) {}
-
-    function setNavigation(open) {
-      menu.setAttribute('aria-expanded', String(open));
-      navigation.hidden = !open;
-    }
-
-    function syncNavigation() {
-      if (mobile.matches && navigation.contains(document.activeElement)) menu.focus();
-      setNavigation(!mobile.matches && desktopOpen);
-    }
-
     menu.hidden = false;
-    syncNavigation();
+    setMenu(false);
     menu.addEventListener('click', function () {
-      const open = navigation.hidden;
-      setNavigation(open);
-      if (mobile.matches) {
-        if (open) navigation.querySelector('a').focus();
-      } else {
-        desktopOpen = open;
-        try { localStorage.setItem('site-navigation', open ? 'expanded' : 'collapsed'); } catch (error) {}
-      }
+      var open = menu.getAttribute('aria-expanded') !== 'true';
+      setMenu(open);
+      if (open) navigation.querySelector('a').focus();
     });
-    document.addEventListener('keydown', function (event) {
-      if (event.key === 'Escape' && mobile.matches && !navigation.hidden) {
-        setNavigation(false);
+    menu.closest('header').addEventListener('keydown', function (event) {
+      if (event.key === 'Escape' && menu.getAttribute('aria-expanded') === 'true') {
+        setMenu(false);
         menu.focus();
       }
     });
-    document.addEventListener('click', function (event) {
-      if (mobile.matches && !navigation.hidden && !navigation.contains(event.target) && !menu.contains(event.target)) {
-        if (navigation.contains(document.activeElement)) menu.focus();
-        setNavigation(false);
+    navigation.addEventListener('click', function (event) {
+      var link = event.target.closest('a');
+      if (!mobile.matches || !link || !link.hash || link.pathname !== window.location.pathname) return;
+      setMenu(false);
+      var target = document.getElementById(link.hash.slice(1));
+      if (target) {
+        target.tabIndex = -1;
+        target.focus({ preventScroll: true });
       }
     });
-    navigation.addEventListener('click', function (event) {
-      const link = event.target.closest('a');
-      if (!mobile.matches || !link || !link.hash || link.pathname !== window.location.pathname) return;
-      setNavigation(false);
-      menu.focus({ preventScroll: true });
-    });
-    mobile.addEventListener('change', syncNavigation);
+    mobile.addEventListener('change', function () { setMenu(false); });
   }
 
   const accountRegion = document.querySelector('[data-app-account]');
@@ -66,26 +51,12 @@
           return link;
         }
         if (!account.enabled || account.signedIn) accountRegion.replaceChildren();
-        if ((account.memberPublishing || account.canCreate) && !accountRegion.querySelector('.app-create')) {
-          const destination = account.memberPublishing
-            ? (account.signedIn ? '/account/articles/new/' : '/account/sign-in/?next=create')
-            : '/admin/articles/new/';
-          const create = accountLink('Create article', destination, 'app-create');
-          create.setAttribute('aria-label', 'Create article');
-          const icon = document.createElement('i');
-          icon.className = 'fas fa-plus';
-          icon.setAttribute('aria-hidden', 'true');
-          const label = document.createElement('span');
-          label.textContent = 'Create';
-          create.replaceChildren(icon, label);
-          accountRegion.prepend(create);
-        }
         if (!account.enabled) return;
         if (!account.signedIn) {
-          if (accountRegion.querySelector(".app-sign-in")) return;
+          if (accountRegion.querySelector(".publication-sign-in")) return;
           accountRegion.append(
-            accountLink('Log in', '/account/sign-in/', 'app-sign-in'),
-            accountLink('Sign up', '/account/register/', 'app-join')
+            accountLink('Log in', '/account/sign-in/', 'publication-sign-in'),
+            accountLink('Sign up', '/account/register/', 'publication-sign-up')
           );
           return;
         }
@@ -101,7 +72,6 @@
         disclosure.className = 'reader-account-menu';
         const actions = document.createElement('div');
         actions.className = 'reader-account-actions';
-        if (account.memberPublishing) actions.append(accountLink('My Articles', '/account/articles/'));
         if (account.canCreate) actions.append(accountLink('Editorial Studio', '/admin/'));
         actions.append(accountLink('Account settings', '/account/settings/'), signOut);
         disclosure.append(summary, actions);
@@ -114,20 +84,6 @@
         accountRegion.append(disclosure);
       })
       .catch(function () {});
-  }
-
-  const resources = document.getElementById('topic-resources');
-  if (resources) {
-    function revealResource() {
-      const target = document.getElementById(location.hash.slice(1));
-      if (target && resources.contains(target)) {
-        resources.open = true;
-        if (target !== resources) target.scrollIntoView();
-      }
-    }
-    resources.open = new URLSearchParams(location.search).has('topic');
-    revealResource();
-    window.addEventListener('hashchange', revealResource);
   }
 
   var editionDate = document.querySelector('[data-edition-date]');
@@ -149,8 +105,6 @@
     function showResults() {
       var query = new URLSearchParams(window.location.search).get('q') || '';
       input.value = query;
-      const globalSearch = document.getElementById('app-query');
-      if (globalSearch) globalSearch.value = query;
       var terms = query.toLowerCase().trim().split(/\s+/);
       var count = 0;
       results.forEach(function (article) {

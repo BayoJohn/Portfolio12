@@ -120,7 +120,7 @@ class MemberPublishingTest(unittest.TestCase):
         queue = f"/admin/community/{ID}/"
         self.assertEqual(self.request("/account/articles/new/")[1]["Location"], "/account/sign-in/?next=create")
         self.assertIn(b'"memberPublishing":true', self.request("/account/status/")[2])
-        self.assertIn(b'class="app-create" href="/account/articles/new/"', self.request("/")[2])
+        self.assertNotIn(b'href="/account/articles/new/"', self.request("/")[2])
         data = {"article_id": ID, "title": "Member write-up", "summary": "A useful member article",
                 "body": "## Example\n\n<script>bad()</script>\n\n![Example](https://example.test/inline.webp)",
                 "category_id": fixtures.CATEGORY, "tags": "linux, coding", "image_alt": "Cover image",
@@ -172,7 +172,8 @@ class MemberPublishingTest(unittest.TestCase):
         self.assertEqual(self.request(path, {**data, "version": row["updated_at"], "intent": "submit"},
                                       cookie=self.writer)[0], 303)
         self.assertEqual(self.request(queue, {"decision": "published", "version": row["updated_at"]})[0], 303)
-        for url in ("/", "/ai/", "/search/", "/members/writer/", public, "/sitemap.xml"):
+        self.assertNotIn(public.encode(), self.request("/")[2])
+        for url in ("/ai/", "/search/", "/members/writer/", public, "/sitemap.xml"):
             status, headers, body = self.request(url, cookie="")
             self.assertEqual(status, 200, url)
             self.assertEqual(headers["Cache-Control"], "private, no-store")

@@ -1,15 +1,46 @@
-<div class="stream-layout">
-    <div class="stream-column">
-        <h1 class="sr-only">StackedByBayo home feed</h1>
-        <div id="latest">$feed</div>
-        <section class="stream-external newsroom-external" aria-labelledby="around-tech" data-external-news>
+<div class="edition news-wrap">
+
+    <section class="edition-front" aria-label="Top stories">
+        $primary
+        <div class="edition-secondary">$secondary</div>
+        <aside class="edition-briefing" aria-labelledby="briefing-title">
+            <h2 id="briefing-title">Latest News</h2>
+            $briefing
+            <a class="edition-text-link" href="./#latest">More from StackedByBayo</a>
+        </aside>
+    </section>
+
+    <section class="edition-section" id="latest" aria-labelledby="latest-title">
+        <div class="edition-section-heading">
+            <h2 id="latest-title">Latest Stories</h2>
+            <a href="blog/">Browse Tech News</a>
+        </div>
+        <div class="edition-feed-layout">
+            <div>
+                <div id="edition-feed" data-edition-feed>$feed</div>
+                <button class="edition-button" type="button" aria-controls="edition-feed" data-edition-more hidden>Load more stories</button>
+                <p class="sr-only" role="status" data-edition-status></p>
+            </div>
+            <aside class="edition-picks" aria-labelledby="picks-title">
+                <h3 id="picks-title">Editor’s Picks</h3>
+                $picks
+            </aside>
+        </div>
+    </section>
+
+    $analysis
+    $chips
+    $mobile
+    $education
+
+    <section class="edition-section edition-external newsroom-external" aria-labelledby="around-tech" data-external-news data-external-compact>
+        <div class="edition-section-heading">
             <h2 id="around-tech">Around Tech</h2>
-            <p class="newsroom-external-status" role="status" data-external-status>No recent external headlines are available.</p>
-            <ul class="newsroom-external-list" data-external-list></ul>
-            <button class="newsroom-load-more" type="button" data-external-more hidden>Load more headlines</button>
-        </section>
-    </div>
-    <aside class="stream-aside" aria-label="Discovery">
-        $discovery
-    </aside>
+            <a href="blog/#around-tech">External news archive</a>
+        </div>
+        <p class="newsroom-summary">Headlines from external publishers. Links open the original stories.</p>
+        <p class="newsroom-external-status" role="status" data-external-status>No recent external headlines are available.</p>
+        <ul class="newsroom-external-list" data-external-list></ul>
+        <button class="newsroom-load-more" type="button" data-external-more hidden>Load more headlines</button>
+    </section>
 </div>
