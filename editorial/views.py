@@ -66,7 +66,7 @@ def options(values, current):
                    for key, label in values)
 
 
-def editor(row, categories, kinds, error=""):
+def editor(row, categories, kinds, error="", *, published_slug=None):
     article_id = row.get("id")
     status = row.get("status", "draft")
     action = f'/admin/articles/{article_id}/' if article_id else '/admin/articles/new/'
@@ -110,6 +110,10 @@ def editor(row, categories, kinds, error=""):
                      f'<input type="hidden" name="version" value="{text(row["updated_at"])}">'
                      + "".join(f'<button name="status" value="{target}">{label}</button> '
                                for target, label in TRANSITIONS[status].items()) + '</form>')
+    if status == "published":
+        slug = published_slug or row["slug"]
+        controls += (f'<p><a class="button" href="/{text(row["collection"])}/{text(slug)}/">'
+                     "View published article</a></p>")
     if article_id and status != "published":
         controls += f'<p><a href="{action}delete/">Delete article</a></p>'
     placement = ""

@@ -231,13 +231,26 @@ def write(route, html):
     target.write_text(html.replace("<!doctype html>", "<!doctype html>\n" + GENERATED, 1), encoding="utf-8")
 
 
+def article_section(post):
+    section = post.get("editorialSection")
+    if post.get("managed"):
+        return {"news": "blog", "gadgets": "reviews"}.get(section, section)
+    if post.get("softwareFormat"):
+        return "software"
+    if post.get("securityDesk"):
+        return "cybersecurity"
+    return ""
+
+
+def publication_order(post):
+    return post["date"], post.get("publishedAt") or ""
+
+
 def render_page(route, title, description, content, post=None):
     missing = route == "404.html"
     active = None if missing else route.split("/", 1)[0]
-    if post and post.get("softwareFormat"):
-        active = "software"
-    elif post and post.get("securityDesk"):
-        active = "cybersecurity"
+    if post:
+        active = article_section(post) or active
     root = "/" if missing else "../" * route.count("/") or "./"
     seo_title = (post.get("seoTitle") or title) if post else title
     seo = '<meta name="robots" content="noindex">' if missing else metadata(route, seo_title, description, post)
@@ -508,11 +521,14 @@ def article_sidebar(post, published, featured):
     picks = [candidates.pop(url) for url in list(pick_urls)[:pick_limit]]
     tags = {tag.casefold() for tag in post.get("categories", [])}
     category = post["category"].casefold()
+    section = article_section(post)
     collection = current.split("/", 1)[0]
 
     def relevance(item):
         shared = tags.intersection(tag.casefold() for tag in item.get("categories", []))
-        return len(shared), item["category"].casefold() == category, item["url"].startswith(collection + "/")
+        return (len(shared), item["category"].casefold() == category,
+                bool(section and article_section(item) == section),
+                item["url"].startswith(collection + "/"), publication_order(item))
 
     related = sorted(candidates.values(), key=relevance, reverse=True)[:3]
     topic_links = []
@@ -591,11 +607,11 @@ def article(post, collection, posts, page=page, *, published=None, featured=()):
         SOFTWARE_FORMATS.get(post.get("softwareFormat")) or GADGET_FORMATS.get(post.get("gadgetFormat"))
         or ARTICLE_TYPES.get(post.get("articleType", ""))
     )
-    section_route = "software" if post.get("softwareFormat") else "cybersecurity" if post.get("securityDesk") else ""
+    section_route = article_section(post)
     content = template("article").substitute(
         collection=escape(HEADER_NAV[section_route] if section_route else NAV[collection]),
         back_url=f"../../{section_route}/" if section_route else "../",
-        security_class=" reading-security" if post.get("securityDesk") else "", category=escape(post["category"]), title=escape(post["title"]),
+        security_class=" reading-security" if section_route == "cybersecurity" else "", category=escape(post["category"]), title=escape(post["title"]),
         type_label=f' <span class="reading-type">{kind}</span>' if kind else "",
         summary=escape(intro), author=author, author_bio=f'<p>{escape(bio)}</p>' if bio else "",
         publication=f'<span>Published {post_date(post)}</span>' if post.get("dateTime") else "",
@@ -1058,7 +1074,10 @@ def ai_hub(posts):
     model_tags = {"ai models", "large language models", "llm", "open-source ai", "open source ai"}
     research_tags = {"ai research", "ai safety", "ai benchmarks", "machine learning"}
     guide_tags = {"ai guides", "ai education", "generative ai"}
-    stories = matching_topics(posts, {"ai", "artificial intelligence"} | model_tags | research_tags | guide_tags)
+    stories = [post for post in posts if post.get("editorialSection") == "ai" or (
+        not post.get("managed") and matching_topics([post],
+            {"ai", "artificial intelligence"} | model_tags | research_tags | guide_tags)
+    )]
     lead = next((post for post in stories if post.get("featured")), stories[0] if stories else None)
     remaining = [post for post in stories if post is not lead]
     briefing = ""
@@ -1162,7 +1181,7 @@ def gadgets_hub(reviews, archive, academy):
     device_tags = set().union(*(device[-1] for device in GADGET_DEVICES))
     coverage_tags = device_tags | {"gadgets", "consumer electronics", "gadget releases", "product launch", "product releases"}
     coverage = sorted([*reviews, *matching_topics(archive, coverage_tags)],
-                      key=lambda post: post["date"], reverse=True)
+                      key=publication_order, reverse=True)
     guides = [post for post in coverage if post.get("gadgetFormat") == "buying-guide"
               or matching_topics([post], {"buying guide", "buying guides"})]
     review_posts = [post for post in coverage if post not in guides and (
@@ -1170,7 +1189,7 @@ def gadgets_hub(reviews, archive, academy):
         or (post in reviews and not post.get("articleType"))
     )]
     news = [post for post in coverage if post not in guides and post not in review_posts
-            and post.get("articleType") not in {"tutorial", "security-update"}]
+            and (post.get("managed") or post.get("articleType") not in {"tutorial", "security-update"})]
     fundamentals = next((post for post in academy if post["url"] == COMPUTER_GUIDE_URL), None)
     featured = next((post for post in coverage if post.get("featured")), None)
     lead = featured or (news[0] if news else None) or fundamentals or (coverage[0] if coverage else None)
@@ -1303,17 +1322,7 @@ def edition_collection(key, title, stories):
 
 def home_edition(published):
     config = json.loads((ROOT / "content" / "home-edition.json").read_text(encoding="utf-8"))
-    def eligible(post):
-        if post.get("homeTopics") or post.get("gadgetFormat"):
-            return True
-        if not post.get("managed") or post.get("articleType") == "tutorial":
-            return False
-        categories = {tag.casefold() for tag in [post["category"], *post.get("categories", [])]}
-        portfolio_topics = SOFTWARE_TOPICS | {"devops", "homelab", "terraform", "cloud computing", "infrastructure"}
-        return bool(categories & {"news", "cybersecurity", "ai", "gadgets"}) and not categories & portfolio_topics
-
-    posts = sorted((post for post in published if eligible(post)),
-                   key=lambda post: post.get("dateTime") or "", reverse=True)
+    posts = [post for post in published if post.get("managed") or post.get("homeTopics") or post.get("gadgetFormat")]
     by_url = {post["url"]: post for post in posts}
 
     def placements(rank, defaults):
@@ -1334,7 +1343,8 @@ def home_edition(published):
     picks = placements("homePickRank", config["picks"])
 
     def topic_matches(post, tags):
-        return bool(set(post.get("homeTopics", ())).intersection(tags))
+        topics = post.get("categories", ()) if post.get("managed") else post.get("homeTopics", ())
+        return any(topic.casefold() in tags for topic in topics)
 
     def collection_stories(key):
         collection = config["collections"][key]
@@ -1425,7 +1435,7 @@ def software_app_directory(posts):
 
 
 def software_hub(all_posts):
-    stories = [post for post in all_posts if post.get("softwareFormat") in SOFTWARE_FORMATS]
+    stories = [post for post in all_posts if article_section(post) == "software"]
     by_url = {post["url"]: post for post in stories}
 
     def selected(*slugs):
@@ -1436,8 +1446,10 @@ def software_hub(all_posts):
     ), *stories]}.values())[:3]
     front_urls = {post["url"] for post in front}
     news = sorted(
-        (post for post in stories if post["softwareFormat"] == "news" and post["url"] not in front_urls),
-        key=lambda post: (post["date"], post.get("softwareEventDate", "")), reverse=True,
+        (post for post in stories if post["url"] not in front_urls and (
+            post.get("softwareFormat") == "news" or (post.get("managed") and post.get("articleType") != "review")
+        )),
+        key=lambda post: (publication_order(post), post.get("softwareEventDate", "")), reverse=True,
     )
     # The briefing indexes the feed. Featured articles stay out of both.
     briefing = "".join(
@@ -1489,9 +1501,10 @@ def software_hub(all_posts):
         briefing=(f'<ul>{briefing}</ul>' if briefing else '<p>There are no recent releases in the briefing.</p>'),
         apps=software_app_directory(stories),
         open_source=cards(selected("safe-software-downloads-and-licenses", "software-for-a-new-computer", "creative-software-alternatives"), "No open-source features have been published yet."),
-        alternatives=cards([post for post in stories if post["softwareFormat"] == "comparison"], "No comparisons have been published yet."),
+        alternatives=cards([post for post in stories if post.get("softwareFormat") == "comparison"], "No comparisons have been published yet."),
         platforms=f'<ul>{"".join(platform_links)}</ul>',
-        reviews=cards([post for post in stories if post["softwareFormat"] in {"overview", "hands-on"}], "No software reviews have been published yet."),
+        reviews=cards([post for post in stories if post.get("softwareFormat") in {"overview", "hands-on"}
+                       or post.get("articleType") == "review" and post.get("managed")], "No software reviews have been published yet."),
         news=feed or '<p>No software news has been published yet.</p>',
         guides='<ul>' + "".join(f'<li><a href="{escape(url)}">{escape(title)}</a></li>' for title, url in guide_links) + '</ul>',
         archive=archive,
@@ -1543,12 +1556,24 @@ def editorial_pages(page, published, target):
 def render_site(collections, page=page, target=None):
     routes = [f"{route}/" if route else "" for route in NAV]
     published = sorted((post for items in collections.values() for post in items),
-                       key=lambda post: post["date"], reverse=True)
-    sitewide = [post for post in published if not post.get("softwareFormat")]
+                       key=publication_order, reverse=True)
+    managed = [post for post in published if post.get("managed")]
+    sitewide = [post for post in published if not (post.get("softwareFormat") or post.get("managed"))]
     shared_editorial = [post for post in sitewide if not post.get("securityDesk")]
     security_posts = [post for post in published if post.get("securityDesk")]
     general_posts = [post for post in shared_editorial if not post.get("gadgetFormat")]
-    blog_archive = [post for post in collections.get("blog", []) if not (post.get("softwareFormat") or post.get("securityDesk"))]
+    def hub_posts(route, legacy):
+        return sorted(
+            [*(post for post in legacy if not post.get("managed")),
+             *(post for post in managed if article_section(post) == route)],
+            key=publication_order, reverse=True,
+        )
+
+    blog_archive = hub_posts("blog", [post for post in collections.get("blog", [])
+                                     if not (post.get("softwareFormat") or post.get("securityDesk"))])
+    academy_posts = hub_posts("academy", collections.get("academy", []))
+    gadget_posts = hub_posts("reviews", collections.get("reviews", []))
+    legacy_blog = [post for post in blog_archive if not post.get("managed")]
     lead = next((post for post in general_posts if post.get("featured")), general_posts[0] if general_posts else None)
     supporting = [post for post in general_posts if post is not lead][:2]
     sidebar_features = [post for post in shared_editorial if post.get("featured")] + supporting
@@ -1556,26 +1581,28 @@ def render_site(collections, page=page, target=None):
         sidebar_features.insert(0, lead)
     for name, posts in collections.items():
         # Software articles share the established blog URL namespace and use the Software hub for placement.
-        archive_posts = blog_archive if name == "blog" else posts
+        archive_posts = [post for post in posts if not (post.get("softwareFormat") or post.get("securityDesk"))]
         software_posts = [post for post in posts if post.get("softwareFormat")]
         intro, empty = COLLECTIONS[name]
         if name == "blog":
-            page("blog/", NAV[name], intro, newsroom(archive_posts, collections.get("academy", []), intro, empty))
+            page("blog/", NAV[name], intro, newsroom(blog_archive, academy_posts, intro, empty))
         elif name == "academy":
             academy_intro = "Learn the basics of computers, networks and online security, then put them to work in Linux, IT support, cloud computing and DevOps."
             page("academy/", NAV[name], academy_intro,
-                 academy_library(posts, blog_archive, academy_intro, empty))
+                 academy_library(academy_posts, legacy_blog, academy_intro, empty))
         elif name == "reviews":
             page("reviews/", "Gadgets, Reviews & Buying Guides", GADGET_INTRO,
-                 gadgets_hub(posts, blog_archive, collections.get("academy", [])))
+                 gadgets_hub(gadget_posts, legacy_blog, academy_posts))
         for post in posts:
             if target is None or target == post["url"]:
-                if post.get("softwareFormat"):
-                    article(post, name, software_posts, page, published=software_posts, featured=software_posts[:2])
+                if post.get("managed"):
+                    article(post, name, posts, page, published=published, featured=sidebar_features)
+                elif post.get("softwareFormat"):
+                    article(post, name, software_posts, page, published=[*software_posts, *managed], featured=software_posts[:2])
                 elif post.get("securityDesk"):
-                    article(post, name, security_posts, page, published=security_posts)
+                    article(post, name, security_posts, page, published=[*security_posts, *managed])
                 else:
-                    article(post, name, archive_posts, page, published=shared_editorial if name == "reviews" else general_posts,
+                    article(post, name, archive_posts, page, published=[*(shared_editorial if name == "reviews" else general_posts), *managed],
                             featured=sidebar_features)
             routes.append(post["url"])
 
@@ -1586,13 +1613,13 @@ def render_site(collections, page=page, target=None):
     page("projects/", "Projects", projects_intro,
          section("Projects", projects_intro, template("projects").template))
 
-    posts = shared_editorial
     if target in (None, "cybersecurity/"):
         page("cybersecurity/", "Cybersecurity News, Vulnerabilities & Protection", SECURITY_INTRO,
              security_hub(published, security_snapshot()))
     routes.append("cybersecurity/")
-    ai_intro, ai_body = ai_hub(posts)
-    page("ai/", "Artificial Intelligence", ai_intro, ai_body)
+    if target in (None, "ai/"):
+        ai_intro, ai_body = ai_hub(hub_posts("ai", shared_editorial))
+        page("ai/", "Artificial Intelligence", ai_intro, ai_body)
     routes.append("ai/")
     if target in (None, "software/"):
         page("software/", "Software News, Apps & Alternatives", SOFTWARE_INTRO, software_hub([post for post in published if not post.get("securityDesk")]))

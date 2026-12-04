@@ -6,6 +6,7 @@ from functools import lru_cache
 from hashlib import sha256
 from http import HTTPStatus
 from http.cookies import CookieError, SimpleCookie
+import logging
 import os
 import re
 from secrets import token_urlsafe
@@ -24,6 +25,7 @@ ARTICLE_PATH = re.compile(rf"/admin/articles/({UUID}|new)/(preview/|transition/|
 MEDIA_PATH = re.compile(rf"/(?:admin/)?media/({UUID})\.webp")
 SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 COLLECTION = {"gadgets": "reviews", "academy": "academy"}
+LOGGER = logging.getLogger(__name__)
 
 
 class Rejected(Exception):
@@ -133,7 +135,8 @@ def legacy_posts():
 
 def stored_post(row, *, preview=False):
     category = row["category"]
-    published = (row.get("published_at") or row["created_at"])[:10]
+    published_at = row.get("published_at") if row["status"] == "published" else None
+    published = published_at[:10] if published_at else None
     updated = row["updated_at"][:10]
     image = row.get("image_key")
     references = [{"label": "Original source", "url": row["source_url"]}] if row["source_url"] else []
@@ -142,8 +145,9 @@ def stored_post(row, *, preview=False):
         "editorialSection": category["section"], "title": row["title"], "url": f'{row["collection"]}/{row["slug"]}/',
         "excerpt": row["summary"], "body": row["body"], "author": row["author"],
         "category": category["name"], "categories": list(dict.fromkeys([category["section"], *row["tags"]])),
-        "date": date.fromisoformat(published), "dateTime": published, "publishedAt": row.get("published_at"),
-        "updatedTime": updated if updated > published else None,
+        "date": date.fromisoformat(published) if published else date.min,
+        "dateTime": published, "publishedAt": published_at,
+        "updatedTime": updated if published and updated > published else None,
         "articleType": row["article_type"], "seoDescription": row["seo_description"],
         "managed": True,
         "sources": references, "seoTitle": row.get("seo_title"),
@@ -154,23 +158,30 @@ def stored_post(row, *, preview=False):
 
 
 def public_page(path, service):
-    if not re.fullmatch(r"/(?:(?:blog|academy|reviews)(?:/[a-z0-9-]+)?/?|(?:search|software|ai|cybersecurity)/?|sitemap\.xml)?", path):
+    canonical = path.removesuffix("index.html") if path.endswith("/index.html") else path
+    if canonical != "/" and not canonical.endswith(("/", ".xml")):
+        canonical += "/"
+    if not re.fullmatch(r"/(?:(?:blog|academy|reviews)(?:/[a-z0-9-]+)?/?|(?:search|software|ai|cybersecurity)/?|sitemap\.xml)?", canonical):
         return respond(404, "Page not found", "text/plain; charset=utf-8")
-    target = "sitemap.xml" if path == "/sitemap.xml" else path.strip("/") + "/" if path != "/" else ""
+    if path != canonical:
+        return respond(308, headers=[("Location", canonical)])
+    target = canonical.lstrip("/")
     collections = {name: list(posts) for name, posts in legacy_posts().items()}
     # A missing or temporarily unavailable backend cannot take the static publication offline.
     try:
         rows = service.articles(published=True) if service.ready else []
-    except ServiceError:
+    except ServiceError as error:
+        LOGGER.warning("Published article lookup failed (Supabase status %s)", error.status)
         rows = []
-    legacy_urls = {post["url"] for posts in collections.values() for post in posts}
+    article_urls = {post["url"] for posts in collections.values() for post in posts}
     for row in rows:
         if row["status"] == "published":
             post = stored_post(row)
-            if post["url"] not in legacy_urls:
+            if post["url"] not in article_urls:
                 collections[row["collection"]].append(post)
+                article_urls.add(post["url"])
     for posts in collections.values():
-        posts.sort(key=lambda post: post["date"], reverse=True)
+        posts.sort(key=build.publication_order, reverse=True)
     found = {}
 
     def capture(route, title, description, body, post=None):
@@ -342,7 +353,9 @@ def route_admin(path, method, env, service):
             rendered = []
 
             def capture(route, title, description, body, post=None):
-                body = body.replace('href="../"', f'href="/admin/articles/{article_id}/"', 1)
+                back_url = build.article_section(post)
+                back_url = f'../../{back_url}/' if back_url else '../'
+                body = body.replace(f'href="{back_url}"', f'href="/admin/articles/{article_id}/"', 1)
                 rendered.append(build.render_page(route, title, description, body, post)
                                 .replace('href="../../', 'href="/').replace('src="../../', 'src="/'))
 
@@ -390,7 +403,8 @@ def route_admin(path, method, env, service):
                     pending = {name: form[name] for name, *_ in views.FIELDS if name in form}
                     pending.update({key: form.get(key) for key in
                                     ("category_id", "article_type", "home_feature_rank", "home_pick_rank")})
-                    return respond(400, views.editor({**row, **pending}, categories, build.ARTICLE_TYPES, str(error)))
+                    return respond(400, views.editor({**row, **pending}, categories, build.ARTICLE_TYPES, str(error),
+                                                     published_slug=row.get("slug")))
                 return redirect(f"/admin/articles/{article_id}/")
             return respond(200, views.editor(row, categories, build.ARTICLE_TYPES))
     raise Rejected(404, "Editorial page not found.")
@@ -567,7 +581,7 @@ def app(env, start_response):
         # Vercel passes the original path through the internal rewrite query.
         options = parse_qs(env.get("QUERY_STRING", ""), keep_blank_values=True).get("route", [])
         path = options[0] if options else "-"
-        path = "/" if path == "/" else path.rstrip("/") + ("" if path.endswith((".webp", ".xml")) else "/")
+
     if path.partition("/")[2].partition("/")[0] in {"admin", "account", "members"} and not path.endswith(("/", ".webp")):
         path += "/"
     private = path.startswith(("/admin/", "/account/", "/members/"))
