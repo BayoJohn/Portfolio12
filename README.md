@@ -21,7 +21,7 @@ Use a virtual environment for the Python dependency if your system requires one.
 
 ## Homepage edition
 
-Edit `content/home-edition.json` to select the lead story, two secondary stories, Editor’s Picks, In Focus links, and featured stories for each editorial collection. Use the existing article paths, including the trailing slash. Add matching `homeTopics` to an article to make it eligible for the homepage and its selected sections. Set `homeAnalysis` to true for analysis. The date field records publication by StackedByBayo. Use an optional `date` on each source entry to record the source’s publication date.
+Edit `content/home-edition.json` to select the lead story, two secondary stories, Editor’s Picks, and featured stories for each editorial collection. Use the existing article paths, including the trailing slash. Latest Stories includes dated published articles. Add matching `homeTopics` to a Markdown article to make it eligible for a themed collection. Set `homeAnalysis` to true for analysis. The date field records publication by StackedByBayo. Use an optional `date` on each source entry to record the source’s publication date.
 
 ## Software hub
 

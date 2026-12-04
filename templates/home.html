@@ -1,47 +1,47 @@
-<div class="edition news-wrap">
-    $focus
+<div class="community-shell">
+    <nav class="community-navigation" aria-label="Explore StackedByBayo">
+        <ul>
+            <li><a href="./" aria-current="page"><i class="fas fa-home" aria-hidden="true"></i> Home</a></li>
+            <li><a href="search/"><i class="fas fa-compass" aria-hidden="true"></i> Explore</a></li>
+            <li><a href="#community-topics"><i class="fas fa-hashtag" aria-hidden="true"></i> Topics</a></li>
+            <li><a href="academy/"><i class="fas fa-graduation-cap" aria-hidden="true"></i> Tech Academy</a></li>
+        </ul>
+    </nav>
 
-    <section class="edition-front" aria-label="Top stories">
-        $primary
-        <div class="edition-secondary">$secondary</div>
-        <aside class="edition-briefing" aria-labelledby="briefing-title">
-            <h2 id="briefing-title">Latest News</h2>
-            $briefing
-            <a class="edition-text-link" href="./#latest">More from StackedByBayo</a>
-        </aside>
-    </section>
-
-    $chips
-    $mobile
-
-    <section class="edition-section" id="latest" aria-labelledby="latest-title">
-        <div class="edition-section-heading">
-            <h2 id="latest-title">Latest Stories</h2>
-            <a href="blog/">Browse Tech News</a>
+    <div class="community-main">
+        <div class="community-intro">
+            <h1>Technology. Explained.</h1>
+            <p>Independent reporting, practical guides and perspectives on technology.</p>
         </div>
-        <div class="edition-feed-layout">
-            <div>
-                <div id="edition-feed" data-edition-feed>$feed</div>
-                <button class="edition-button" type="button" aria-controls="edition-feed" data-edition-more hidden>Load more stories</button>
-                <p class="sr-only" role="status" data-edition-status></p>
+        $featured
+
+        <section id="latest" class="community-section" aria-labelledby="latest-title">
+            <div class="community-section-heading">
+                <h2 id="latest-title">Latest Stories</h2>
+                <a href="search/">Search the archive</a>
             </div>
-            <aside class="edition-picks" aria-labelledby="picks-title">
-                <h3 id="picks-title">Editor’s Picks</h3>
-                $picks
-            </aside>
-        </div>
-    </section>
+            <div class="community-feed" id="edition-feed" data-edition-feed>$feed</div>
+            <button class="community-button" type="button" aria-controls="edition-feed" data-edition-more hidden>Load more stories</button>
+            <p class="sr-only" role="status" data-edition-status></p>
+        </section>
 
-    $analysis
+        <section class="community-panel community-external newsroom-external" aria-labelledby="around-tech" data-external-news>
+            <div class="community-section-heading">
+                <h2 id="around-tech">Around Tech</h2>
+                <a href="blog/#around-tech">Headlines archive</a>
+            </div>
+            <p class="newsroom-external-status" role="status" data-external-status>No recent external headlines are available.</p>
+            <ul class="newsroom-external-list" data-external-list></ul>
+            <button class="newsroom-load-more" type="button" data-external-more hidden>Load more headlines</button>
+        </section>
+    </div>
 
-    <section class="edition-section edition-external newsroom-external" aria-labelledby="around-tech" data-external-news>
-        <div class="edition-section-heading">
-            <h2 id="around-tech">Around Tech</h2>
-            <a href="blog/#around-tech">External news archive</a>
-        </div>
-        <p class="newsroom-summary">Headlines from external publishers. Links open the original stories.</p>
-        <p class="newsroom-external-status" role="status" data-external-status>No recent external headlines are available.</p>
-        <ul class="newsroom-external-list" data-external-list></ul>
-        <button class="newsroom-load-more" type="button" data-external-more hidden>Load more headlines</button>
-    </section>
+    <aside class="community-aside" aria-label="Discovery">
+        <section id="community-topics" class="community-panel" aria-labelledby="community-topics-title">
+            <h2 id="community-topics-title">Topics</h2>
+            <ul class="community-topics">$topics</ul>
+        </section>
+        $picks
+        $collections
+    </aside>
 </div>

@@ -9,38 +9,6 @@
     "blog/ai-memory-packaging-bottleneck/",
     "blog/what-nand-prices-mean-for-ssd-buyers/"
   ],
-  "focus": [
-    [
-      "Memory Crisis",
-      "memory",
-      "blog/why-ai-is-pushing-up-ram-costs/"
-    ],
-    [
-      "Chip Wars",
-      "semiconductors",
-      "blog/intel-foundry-emib-microsoft/"
-    ],
-    [
-      "Nvidia",
-      "nvidia",
-      "blog/jensen-huang-returns-nvidia-board/"
-    ],
-    [
-      "Foldables",
-      "foldables",
-      "blog/iphone-duo-foldable-competition/"
-    ],
-    [
-      "Chinese Smartphones",
-      "chinese smartphones",
-      "blog/huawei-mate-x8-foldable-display/"
-    ],
-    [
-      "AI Hardware",
-      "ai hardware",
-      "blog/amd-helios-azure-validation/"
-    ]
-  ],
   "collections": {
     "chips": {
       "topics": [

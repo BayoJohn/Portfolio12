@@ -5,7 +5,23 @@
   const more = document.querySelector('[data-edition-more]');
   const status = document.querySelector('[data-edition-status]');
   const stories = Array.from(feed.children);
-  const batchSize = 4;
+  if (navigator.clipboard && window.isSecureContext) {
+    feed.closest('.community-main').querySelectorAll('[data-copy-story]').forEach(button => {
+      button.hidden = false;
+      button.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(new URL(button.dataset.copyStory, window.location.origin).href);
+          status.textContent = 'Article link copied.';
+          button.textContent = 'Link copied';
+        } catch (error) {
+          status.textContent = 'Could not copy the article link.';
+          button.textContent = 'Try copying again';
+        }
+      });
+    });
+  }
+
+  const batchSize = 6;
   let shown = batchSize;
 
   if (stories.length <= batchSize) return;

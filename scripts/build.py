@@ -192,8 +192,7 @@ def navigation(root, active, article_page=False, *, header=False, exclude=()):
     return "\n            ".join(
         f'<a href="{root}{route if route.startswith("#") else route + "/" if route else ""}"'
         + (f' class="active" aria-current="{current}"' if route == active else "")
-        + f'>{escape(label)}'
-        + (' <small class="shop-nav-status">Soon</small>' if route == "shop" else "")
+        + f'>{escape("AI" if header and route == "ai" else label)}'
         + '</a>'
         for route, label in routes.items() if route not in exclude
     )
@@ -260,7 +259,7 @@ def render_page(route, title, description, content, post=None):
     stylesheet = page_asset or ("academy" if route == "academy/" else None)
     scripts = (page_asset,) if page_asset else ()
     if not route:
-        styles = ("newsroom", "edition")
+        styles = ("newsroom",)
         scripts = ("edition", "newsroom")
     elif route == "cybersecurity/":
         styles = ("cybersecurity",)
@@ -276,9 +275,9 @@ def render_page(route, title, description, content, post=None):
     return template("page").substitute(
         root=root, title=escape(f"{seo_title} | StackedByBayo" if route else f"StackedByBayo | {title}"),
         description=escape(description),
-        article_styles="".join(f'    <link rel="stylesheet" href="{root}assets/css/{name}.css">\n' for name in styles),
+        article_styles="".join(f'    <link rel="stylesheet" href="{root}assets/css/{name}.css">\n' for name in (*styles, "community")),
         article_script="".join(f'    <script src="{root}assets/js/{name}.js" defer></script>\n' for name in scripts),
-        metadata=seo, navigation=navigation(root, active, bool(post), header=True),
+        metadata=seo, navigation=navigation(root, active, bool(post), header=True, exclude=("shop", "about")),
         footer=footer(root, homepage=not route), content=content, body_class=" news-home" if not route else "", main_class="article-main" if post else "platform-main",
     )
 
@@ -373,9 +372,13 @@ def image(post, css_class, *, priority=False, sizes=None, decorative=False):
             f'alt="{alt}" {loading} decoding="async">')
 
 
+def listing_image(post, css_class, **options):
+    return image(post, f"{css_class} listing-image", **options)
+
+
 def card(post, root, *, heading="h3"):
     return (
-        f'<article class="article-card">{image(post, "platform-card-image")}'
+        f'<article class="article-card">{listing_image(post, "platform-card-image")}'
         f'<div class="article-content"><div class="post-meta"><span>{escape(post["category"])}</span> '
         f'{post_date(post)}</div><{heading}><a class="card-link" href="{root}{post["url"]}">'
         f'{escape(post["title"])}</a></{heading}><p>{escape(post["excerpt"])}</p></div></article>'
@@ -383,14 +386,14 @@ def card(post, root, *, heading="h3"):
 
 
 def news_card(post, *, root="./", lead=False, photo=True, heading="h3"):
-    cover = image(post, "news-photo", priority=lead) if photo else ""
+    cover = listing_image(post, "news-photo", priority=lead) if photo else ""
     return (
         f'<article class="news-card{" news-card-lead" if lead else ""}">'
         + (f'<div class="news-image">{cover}</div>' if cover else "")
         + f'<div class="news-card-copy"><p class="news-category">{escape(post["category"])}</p>'
         f'<{heading}><a href="{root}{post["url"]}">{escape(post["title"])}</a></{heading}>'
         f'<p class="news-excerpt">{escape(post["excerpt"])}</p>'
-        f'<p class="news-byline">{post_date(post)} <span>{escape(post["author"])}</span></p>'
+        f'<p class="news-byline">{listing_metadata(post)}</p>'
         '</div></article>'
     )
 
@@ -654,7 +657,7 @@ def newsroom_story(post, *, variant, heading=None, summary=None):
         "feature": "(min-width: 1350px) 610px, (min-width: 640px) 44vw, 92vw",
         "row": "(max-width: 639px) 100px, 168px",
     }
-    photo = "" if compact else image(
+    photo = "" if compact else listing_image(
         post, "newsroom-image", priority=variant == "lead", sizes=sizes[variant]
     )
     title = escape(post["title"])
@@ -662,14 +665,13 @@ def newsroom_story(post, *, variant, heading=None, summary=None):
     summary = "" if compact else (
         f'<p class="newsroom-summary">{escape(summary or post.get("newsroomExcerpt") or post["excerpt"])}</p>'
     )
-    byline = f'<span>{escape(post["author"])}</span>' if variant == "lead" else ""
-    meta = post_date(post) + byline
+    meta = listing_metadata(post)
     heading = heading or ("h4" if variant == "row" or compact else "h3")
     return (
         photo + '<div class="newsroom-story-copy">'
         f'<p class="newsroom-category">{escape(post["category"])}</p>'
         f'<{heading}><a href="{url}">{title}</a></{heading}>' + summary
-        + (f'<p class="newsroom-meta">{meta}</p>' if meta else "") + '</div>'
+        + (f'<p class="newsroom-meta listing-byline">{meta}</p>' if meta else "") + '</div>'
     )
 
 
@@ -779,7 +781,7 @@ def academy_entry(post, heading="h3"):
         level = "Intermediate"
     badge = f'<span class="academy-level">{level}</span>' if level else ""
     return (
-        f'<article class="academy-entry"><p class="academy-meta">{badge}<span>{escape(reading_duration(post))}</span></p>'
+        f'<article class="academy-entry"><p class="academy-meta listing-byline">{badge}{listing_metadata(post)}</p>'
         f'<{heading}><a href="../{escape(post["url"])}">{escape(post["title"])}</a></{heading}>'
         f'<p class="academy-summary">{escape(post["excerpt"])}</p></article>'
     )
@@ -978,16 +980,19 @@ def security_alerts(records):
 
 def security_story(post, style, *, heading="h3"):
     detail = post.get("securityDeck") or post["excerpt"]
-    photo = image(post, "security-photo", priority=style == "lead",
+    photo = listing_image(post, "security-photo", priority=style == "lead",
                   sizes="(min-width: 1020px) 560px, 92vw") if style in {"lead", "row"} else ""
-    media = (f'<figure>{photo}<figcaption>{escape(post.get("imageCaption", ""))}'
-             f' · {image_credit(post)}</figcaption></figure>') if photo else ""
+    media = ""
+    if photo:
+        caption = " · ".join(filter(None, (escape(post.get("imageCaption", "")), image_credit(post))))
+        credit = f'<figcaption>{caption}</figcaption>' if caption else ""
+        media = f'<figure>{photo}{credit}</figure>'
     summary = f'<p class="security-desc">{escape(detail)}</p>' if style != "brief" else ""
     return (
         f'<article class="security-story security-story-{style}">{media}<div>'
         f'<p class="security-meta security-category">{escape(post["category"])}</p>'
         f'<{heading}><a href="../{escape(post["url"])}">{escape(post["title"])}</a></{heading}>'
-        f'{summary}<p class="security-meta">{post_date(post)} <span>{escape(reading_duration(post))}</span></p>'
+        f'{summary}<p class="security-meta listing-byline">{listing_metadata(post)}</p>'
         '</div></article>'
     )
 
@@ -1139,7 +1144,7 @@ def gadget_story(post, variant, *, heading="h3", summary=None):
         "review": "(min-width: 840px) 340px, (min-width: 600px) 44vw, 92vw",
         "row": "(min-width: 600px) 156px, 96px",
     }
-    photo = image(post, "gadgets-image", priority=variant == "lead", sizes=sizes[variant]) if variant in sizes else ""
+    photo = listing_image(post, "gadgets-image", priority=variant == "lead", sizes=sizes[variant]) if variant in sizes else ""
     media = ""
     if photo:
         credit = image_credit(post)
@@ -1151,15 +1156,13 @@ def gadget_story(post, variant, *, heading="h3", summary=None):
     product = review.get("productName")
     product_line = f'<p class="gadgets-product">{escape(product)}</p>' if product else ""
     description = summary or review.get("verdict") or post["excerpt"]
-    meta = post_date(post)
-    if variant == "lead":
-        meta = f'<span>{escape(post["author"])}</span>' + meta + f'<span>{escape(reading_duration(post))}</span>'
+    meta = listing_metadata(post)
     return (
         f'<article class="gadgets-story gadgets-story-{variant}">{media}<div class="gadgets-copy">'
         f'<p class="gadgets-kicker">{escape(kicker)}</p>{product_line}'
         f'<{heading}><a href="../{escape(post["url"])}">{escape(post["title"])}</a></{heading}>'
         f'<p class="gadgets-summary">{escape(description)}</p>'
-        + (f'<p class="gadgets-meta">{meta}</p>' if meta else "") + '</div></article>'
+        + (f'<p class="gadgets-meta listing-byline">{meta}</p>' if meta else "") + '</div></article>'
     )
 
 
@@ -1280,98 +1283,85 @@ def gadgets_hub(reviews, archive, academy):
     ).rstrip()
 
 
-def edition_story(post, variant, heading="h3"):
-    sizes = {
-        "lead": "(min-width: 1360px) 620px, (min-width: 960px) 48vw, 92vw",
-        "secondary": "(min-width: 960px) 24vw, (min-width: 581px) 45vw, 27vw",
-        "collection": "(min-width: 960px) 54vw, 92vw",
-        "row": "(min-width: 640px) 160px, 25vw",
-    }
-    media = ""
-    if variant in sizes:
-        photo = image(post, "edition-photo", priority=variant == "lead", sizes=sizes[variant])
-        if photo:
-            caption = " · ".join(filter(None, (escape(post.get("imageCaption", "")), image_credit(post))))
-            credit = f'<figcaption>{caption}</figcaption>' if caption and variant in {"lead", "collection", "secondary"} else ""
-            media = f'<figure class="edition-media">{photo}{credit}</figure>'
-        elif variant == "row":
-            media = f'<div class="edition-typographic" aria-hidden="true">{escape(post["category"])}</div>'
-    label = post["category"] + (" · Analysis" if post.get("homeAnalysis") else "")
-    meta = " ".join(filter(None, (post_date(post), f'<span>{escape(reading_duration(post))}</span>' if variant != "brief" else "")))
-    summary = f'<p class="edition-deck">{escape(post["excerpt"])}</p>' if variant in {"lead", "collection", "row"} else ""
-    return (
-        f'<article class="edition-story edition-story-{variant}">{media}<div class="edition-copy">'
-        f'<p class="edition-kicker">{escape(label)}</p>'
-        f'<{heading}><a href="{escape(post["url"])}">{escape(post["title"])}</a></{heading}>{summary}'
-        + (f'<p class="edition-meta">{meta}</p>' if meta else "") + '</div></article>'
-    )
+def listing_metadata(post):
+    return " ".join(filter(None, (
+        f'<span>{escape(post["author"])}</span>', post_date(post),
+        f'<span>{escape(reading_duration(post))}</span>' if "body" in post else "",
+    )))
 
 
-def edition_collection(key, title, stories):
-    if not stories:
-        return ""
-    first, *others = stories[:4]
+def feed_card(post, *, featured=False):
+    url = escape(post["url"])
+    photo = listing_image(post, "feed-card-image", priority=featured, sizes="(max-width: 540px) 96px, 168px")
+    summary = f'<p class="feed-card-summary">{escape(post["excerpt"])}</p>'
     return (
-        f'<section class="edition-section edition-collection edition-{key}" id="{key}" aria-labelledby="{key}-title">'
-        f'<div class="edition-section-heading"><h2 id="{key}-title">{title}</h2></div>'
-        '<div class="edition-collection-layout">' + edition_story(first, "collection")
-        + '<div class="edition-collection-list">' + "".join(edition_story(post, "brief") for post in others)
-        + '</div></div></section>'
+        '<article class="feed-card"><div class="feed-card-copy">'
+        f'<p class="feed-card-topic">{escape(post["category"])}</p>'
+        f'<h3><a href="{url}">{escape(post["title"])}</a></h3>{summary}'
+        f'<p class="listing-byline">{listing_metadata(post)}</p>'
+        f'<button class="feed-share" type="button" data-copy-story="/{url}" hidden>Copy link</button>'
+        '</div>' + photo + '</article>'
     )
 
 
 def home_edition(published):
     config = json.loads((ROOT / "content" / "home-edition.json").read_text(encoding="utf-8"))
-    posts = [post for post in published if post.get("managed") or post.get("homeTopics") or post.get("gadgetFormat")]
-    by_url = {post["url"]: post for post in posts}
+    by_url = {post["url"]: post for post in published}
 
     def placements(rank, defaults):
         winners = {}
-        for post in sorted(published, key=lambda item: (item.get("publishedAt") or item["date"].isoformat(),
-                                                        item["url"]), reverse=True):
+        for post in sorted(published, key=lambda item: (*publication_order(item), item["url"]), reverse=True):
             if post.get(rank):
                 winners.setdefault(post[rank], post)
         placed = {post["url"] for post in winners.values()}
-        urls = dict.fromkeys([*defaults, *(post["url"] for post in posts)])
-        automatic = iter(by_url[url] for url in urls if url in by_url and url not in placed)
-        slots = (winners.get(rank) or next(automatic, None) for rank in range(1, 4))
+        automatic = iter(by_url[url] for url in dict.fromkeys(defaults) if url in by_url and url not in placed)
+        slots = (winners.get(position) or next(automatic, None) for position in range(1, 4))
         return [post for post in slots if post]
 
+    def story_links(posts):
+        return "".join(
+            f'<li><a href="{escape(post["url"])}">{escape(post["title"])}</a></li>' for post in posts
+        )
+
     leads = placements("homeFeatureRank", [config["lead"], *config["secondary"]])
-    featured_urls = {post["url"] for post in leads}
-    latest = [post for post in posts if post["url"] not in featured_urls]
-    picks = placements("homePickRank", config["picks"])
+    featured = ""
+    if leads:
+        more = f'<ul class="community-story-links">{story_links(leads[1:])}</ul>' if leads[1:] else ""
+        featured = ('<section class="community-feature" aria-labelledby="community-feature-title">'
+                    '<h2 id="community-feature-title">Featured Editorial</h2>'
+                    + feed_card(leads[0], featured=True) + more + '</section>')
 
-    def topic_matches(post, tags):
-        topics = post.get("categories", ()) if post.get("managed") else post.get("homeTopics", ())
-        return any(topic.casefold() in tags for topic in topics)
+    picked = placements("homePickRank", config["picks"])
+    picks = ""
+    if picked:
+        picks = ('<section class="community-panel" aria-labelledby="community-picks-title">'
+                 '<h2 id="community-picks-title">Editor’s Picks</h2>'
+                 f'<ul class="community-story-links">{story_links(picked)}</ul></section>')
 
-    def collection_stories(key):
+    collections = []
+    for key, title in (("chips", "The Chip Wars"), ("mobile", "The Mobile World"), ("analysis", "The Big Picture")):
         collection = config["collections"][key]
-        order = {url: index for index, url in enumerate(collection["featured"])}
-        matches = [post for post in posts if topic_matches(post, collection["topics"])]
-        return sorted(matches, key=lambda post: order.get(post["url"], len(order)))
+        topics = set(collection["topics"])
+        matching = (
+            post["url"] for post in published
+            if topics.intersection(tag.casefold() for tag in (
+                post.get("categories", ()) if post.get("managed") else post.get("homeTopics", ())
+            ))
+        )
+        urls = dict.fromkeys([*collection["featured"], *matching])
+        posts = [by_url[url] for url in urls if url in by_url][:4]
+        if posts:
+            collections.append(
+                f'<section id="{key}" class="community-panel" aria-labelledby="{key}-title">'
+                f'<h2 id="{key}-title">{title}</h2><ul class="community-story-links">{story_links(posts)}</ul></section>'
+            )
 
-    links = []
-    for label, tag, url in config["focus"]:
-        matching = by_url.get(url) or next((post for post in posts if topic_matches(post, (tag,))), None)
-        if matching:
-            links.append(f'<li><a href="{escape(matching["url"])}">{escape(label)}</a></li>')
-    focus = ('<nav class="edition-focus" aria-label="In Focus"><span>In Focus</span><ul>'
-             + "".join(links) + '</ul></nav>') if links else ""
-    collections = {
-        key: edition_collection(key, title, collection_stories(key))
-        for key, title in (("chips", "THE CHIP WARS"), ("mobile", "THE MOBILE WORLD"), ("analysis", "THE BIG PICTURE"))
-    }
     return template("home").substitute(
-        focus=focus,
-        primary=edition_story(leads[0], "lead", "h1") if leads else '<h1>StackedByBayo</h1>',
-        secondary="".join(edition_story(post, "secondary", "h2") for post in leads[1:]),
-        briefing="".join(edition_story(post, "brief") for post in latest[:4]),
-        feed="".join(edition_story(post, "row") for post in latest if post.get("dateTime"))
-        or '<p>More StackedByBayo stories are available in the <a href="blog/">Tech News archive</a>.</p>',
-        picks="".join(edition_story(post, "brief", "h4") for post in picks),
-        **collections,
+        featured=featured,
+        feed="".join(feed_card(post) for post in published if post.get("dateTime"))
+        or '<p>Browse the <a href="academy/">Tech Academy library</a>.</p>',
+        topics="".join(f'<li><a href="{route}/">{escape(label)}</a></li>' for route, label, _ in COVERAGE),
+        picks=picks, collections="".join(collections),
     ).rstrip()
 
 
@@ -1388,7 +1378,7 @@ SOFTWARE_FILTERS = (
 def software_story(post, style, *, heading="h3", img=True):
     label = SOFTWARE_FORMATS.get(post.get("softwareFormat"))
     category = " · ".join(filter(None, (post["category"], label)))
-    metadata = " ".join(filter(None, (post_date(post), f'<span>{escape(reading_duration(post))}</span>')))
+    metadata = listing_metadata(post)
     summary = f'<p class="software-deck">{escape(post["excerpt"])}</p>' if style != "brief" else ""
     sizes = {
         "lead": "(min-width: 1350px) 600px, (min-width: 1020px) 47vw, 92vw",
@@ -1397,7 +1387,7 @@ def software_story(post, style, *, heading="h3", img=True):
     }
     media = ""
     if img and style in sizes:
-        photo = image(post, "software-photo", priority=style == "lead", sizes=sizes[style])
+        photo = listing_image(post, "software-photo", priority=style == "lead", sizes=sizes[style])
         if photo:
             caption = " · ".join(filter(None, (escape(post.get("imageCaption", "")), image_credit(post))))
             credit = f'<figcaption>{caption}</figcaption>' if caption and style in {"lead", "secondary"} else ""
@@ -1406,7 +1396,7 @@ def software_story(post, style, *, heading="h3", img=True):
         f'<article class="software-story software-story-{style}">{media}<div>'
         f'<p class="software-label">{escape(category)}</p>'
         f'<{heading}><a href="../{escape(post["url"])}">{escape(post["title"])}</a></{heading}>'
-        f'{summary}<p class="software-meta">{metadata}</p></div></article>'
+        f'{summary}<p class="software-meta listing-byline">{metadata}</p></div></article>'
     )
 
 
@@ -1644,9 +1634,9 @@ def render_site(collections, page=page, target=None):
     page("search/", "Search", intro, section("Search", intro, search))
 
     if target in (None, ""):
-        page("", "Independent Technology News and Analysis",
-             "Independent reporting and analysis on semiconductors, memory prices, AI hardware, smartphones and the business of technology.",
-             home_edition([post for post in published if not post.get("securityDesk")]))
+        page("", "Technology News, Analysis and Learning",
+             "Read independent technology reporting, explore the latest stories and learn practical skills with Tech Academy.",
+             home_edition(published))
     page("404.html", "Page not found", "Find your way back to StackedByBayo.",
          section("Page not found", "The page you requested may have moved.",
                  '<div class="publication-actions"><a class="publication-button primary" href="/">Go to the homepage</a>'
