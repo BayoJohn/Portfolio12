@@ -2,6 +2,24 @@
   "version": 1,
   "stories": [
     {
+      "id": "2b795e545a661351e28d13971d2555012ed4528b9bb88383547ee50b1cf9ce24",
+      "headline": "Congress Could Put Encrypted Messaging at Risk in Next Week\u2019s Defense Vote",
+      "publisher": "Electronic Frontier Foundation",
+      "url": "https://www.eff.org/deeplinks/2026/12/congress-could-put-encrypted-messaging-risk-next-weeks-defense-vote",
+      "published_at": "2026-12-05T00:04:57+00:00",
+      "category": "Digital Rights",
+      "fetched_at": "2026-12-05T08:01:57+00:00"
+    },
+    {
+      "id": "6b9375c5a412f6127b28dbee2c51b1aa55e632d89cc2c836b2ccf9eb5eeed577",
+      "headline": "How EFF and Certbot Are Working to Protect Websites",
+      "publisher": "Electronic Frontier Foundation",
+      "url": "https://www.eff.org/deeplinks/2026/12/how-eff-and-certbot-are-working-protect-websites",
+      "published_at": "2026-12-04T23:38:28+00:00",
+      "category": "Cybersecurity",
+      "fetched_at": "2026-12-05T08:01:57+00:00"
+    },
+    {
       "id": "60f040632b5c40a4319c58b70997ce17b5d379ec262a13f98c4434415c1b2686",
       "headline": "NASA Volunteers Tracked Artemis II, Could Help Future Missions",
       "publisher": "NASA",
