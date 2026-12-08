@@ -2,6 +2,24 @@
   "version": 1,
   "stories": [
     {
+      "id": "40bcda76fce494bdaf0fba9a3242b386beb35188a76a2493bedb78e7e3ca5104",
+      "headline": "Apps for Detecting Hidden Cameras Generally Don't Work, EFF Report Finds",
+      "publisher": "Electronic Frontier Foundation",
+      "url": "https://www.eff.org/press/releases/apps-detecting-hidden-cameras-generally-dont-work-eff-report-finds",
+      "published_at": "2026-12-07T20:00:33+00:00",
+      "category": "Digital Rights",
+      "fetched_at": "2026-12-08T02:18:07+00:00"
+    },
+    {
+      "id": "cc227bc998d980795fb95ed2a205415ab0017c38d253b447099e8f9b06b59fc2",
+      "headline": "We Tested 20 Apps That Claim to Find Hidden Cameras: They Were Confusing, Often Unreliable, and Sometimes Useless",
+      "publisher": "Electronic Frontier Foundation",
+      "url": "https://www.eff.org/deeplinks/2026/12/we-tested-20-apps-claim-find-hidden-cameras-they-were-confusing-often-unreliable",
+      "published_at": "2026-12-07T04:25:27+00:00",
+      "category": "Cybersecurity",
+      "fetched_at": "2026-12-08T02:18:07+00:00"
+    },
+    {
       "id": "2b795e545a661351e28d13971d2555012ed4528b9bb88383547ee50b1cf9ce24",
       "headline": "Congress Could Put Encrypted Messaging at Risk in Next Week\u2019s Defense Vote",
       "publisher": "Electronic Frontier Foundation",
@@ -18,6 +36,15 @@
       "published_at": "2026-12-04T23:38:28+00:00",
       "category": "Cybersecurity",
       "fetched_at": "2026-12-05T08:01:57+00:00"
+    },
+    {
+      "id": "a562de1ed3c8bcd156527ae5696c08e3f748a6d2b9bf477f8b165440c4b1f69e",
+      "headline": "EFF to Supreme Court: Apple Can\u2019t Evade Court Orders Meant to Protect Competition",
+      "publisher": "Electronic Frontier Foundation",
+      "url": "https://www.eff.org/deeplinks/2026/12/eff-supreme-court-apple-cant-evade-court-orders-meant-protect-competition",
+      "published_at": "2026-12-04T21:19:11+00:00",
+      "category": "Digital Rights",
+      "fetched_at": "2026-12-08T02:18:07+00:00"
     },
     {
       "id": "60f040632b5c40a4319c58b70997ce17b5d379ec262a13f98c4434415c1b2686",
@@ -135,15 +162,6 @@
       "published_at": "2026-11-24T19:43:49+00:00",
       "category": "Artificial Intelligence",
       "fetched_at": "2026-11-24T22:35:48+00:00"
-    },
-    {
-      "id": "cc4155ee16f38b75e01d84809c05c3325e3c02eb1c08b84b40d3a746fedba1b2",
-      "headline": "NASA Seeks Partners to Design First Nuclear Reactor for the Moon",
-      "publisher": "NASA",
-      "url": "https://www.nasa.gov/directorates/rtmd/nasa-seeks-partners-to-design-first-nuclear-reactor-for-the-moon/",
-      "published_at": "2026-11-23T17:23:50+00:00",
-      "category": "Space Technology",
-      "fetched_at": "2026-11-24T10:05:15+00:00"
     }
   ]
 }
