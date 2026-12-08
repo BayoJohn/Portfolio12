@@ -2,6 +2,15 @@
   "version": 1,
   "stories": [
     {
+      "id": "a562de1ed3c8bcd156527ae5696c08e3f748a6d2b9bf477f8b165440c4b1f69e",
+      "headline": "EFF to Supreme Court: Apple Can\u2019t Evade Court Orders Meant to Protect Competition",
+      "publisher": "Electronic Frontier Foundation",
+      "url": "https://www.eff.org/deeplinks/2026/12/eff-supreme-court-apple-cant-evade-court-orders-meant-protect-competition",
+      "published_at": "2026-12-08T02:58:45+00:00",
+      "category": "Digital Rights",
+      "fetched_at": "2026-12-08T02:18:07+00:00"
+    },
+    {
       "id": "40bcda76fce494bdaf0fba9a3242b386beb35188a76a2493bedb78e7e3ca5104",
       "headline": "Apps for Detecting Hidden Cameras Generally Don't Work, EFF Report Finds",
       "publisher": "Electronic Frontier Foundation",
@@ -36,15 +45,6 @@
       "published_at": "2026-12-04T23:38:28+00:00",
       "category": "Cybersecurity",
       "fetched_at": "2026-12-05T08:01:57+00:00"
-    },
-    {
-      "id": "a562de1ed3c8bcd156527ae5696c08e3f748a6d2b9bf477f8b165440c4b1f69e",
-      "headline": "EFF to Supreme Court: Apple Can\u2019t Evade Court Orders Meant to Protect Competition",
-      "publisher": "Electronic Frontier Foundation",
-      "url": "https://www.eff.org/deeplinks/2026/12/eff-supreme-court-apple-cant-evade-court-orders-meant-protect-competition",
-      "published_at": "2026-12-04T21:19:11+00:00",
-      "category": "Digital Rights",
-      "fetched_at": "2026-12-08T02:18:07+00:00"
     },
     {
       "id": "60f040632b5c40a4319c58b70997ce17b5d379ec262a13f98c4434415c1b2686",
