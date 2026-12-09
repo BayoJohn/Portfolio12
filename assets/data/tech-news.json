@@ -2,6 +2,15 @@
   "version": 1,
   "stories": [
     {
+      "id": "f8c1a69d3099d625ff069fb2c2feaf36d6e7533e4bc92d3d513fd7fec8f7b7c9",
+      "headline": "Keeping the Public in the Dark? There\u2019s an Award for That.",
+      "publisher": "Electronic Frontier Foundation",
+      "url": "https://www.eff.org/deeplinks/2026/12/keeping-public-dark-theres-award",
+      "published_at": "2026-12-08T20:22:30+00:00",
+      "category": "Digital Rights",
+      "fetched_at": "2026-12-09T01:56:27+00:00"
+    },
+    {
       "id": "a562de1ed3c8bcd156527ae5696c08e3f748a6d2b9bf477f8b165440c4b1f69e",
       "headline": "EFF to Supreme Court: Apple Can\u2019t Evade Court Orders Meant to Protect Competition",
       "publisher": "Electronic Frontier Foundation",
@@ -144,24 +153,6 @@
       "published_at": "2026-11-25T18:26:19+00:00",
       "category": "Digital Rights",
       "fetched_at": "2026-11-25T21:49:54+00:00"
-    },
-    {
-      "id": "dabc28092bf3471e55f04233c20e62a8d7253822d018e305a596a1b7817f8c0e",
-      "headline": "New York and California Age Gating Rules Go Into Effect in the New Year",
-      "publisher": "Electronic Frontier Foundation",
-      "url": "https://www.eff.org/deeplinks/2026/11/new-york-and-california-age-gating-rules-go-effect-new-year",
-      "published_at": "2026-11-24T22:35:05+00:00",
-      "category": "Digital Rights",
-      "fetched_at": "2026-11-24T22:35:48+00:00"
-    },
-    {
-      "id": "89ed42864d97e35ac1eeb2784160d06ecbbda652cda5c08dc5dfb12a652a7aed",
-      "headline": "Signal Moves to Block AI Agents",
-      "publisher": "Electronic Frontier Foundation",
-      "url": "https://www.eff.org/deeplinks/2026/11/signal-now-blocks-ai-agents",
-      "published_at": "2026-11-24T19:43:49+00:00",
-      "category": "Artificial Intelligence",
-      "fetched_at": "2026-11-24T22:35:48+00:00"
     }
   ]
 }
