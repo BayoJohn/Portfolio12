@@ -2,6 +2,33 @@
   "version": 1,
   "stories": [
     {
+      "id": "a0f85e30a19ae78219c2a1a83e44c7d817da330d102cf857872734b6de382eba",
+      "headline": "Congress Can Take Action Now To Restore Strong Patent Reviews",
+      "publisher": "Electronic Frontier Foundation",
+      "url": "https://www.eff.org/deeplinks/2026/12/congress-can-take-action-now-restore-strong-patent-reviews",
+      "published_at": "2026-12-09T18:01:09+00:00",
+      "category": "Digital Rights",
+      "fetched_at": "2026-12-09T18:01:50+00:00"
+    },
+    {
+      "id": "81df9af1c51815d73eb6426f2a6c8cfce78b26692b4295172c98efdb68d984b5",
+      "headline": "\ud83d\udd1e New Year, New Age Gates | EFFector 38.22",
+      "publisher": "Electronic Frontier Foundation",
+      "url": "https://www.eff.org/deeplinks/2026/12/new-year-new-age-gates-effector-3822",
+      "published_at": "2026-12-09T17:02:25+00:00",
+      "category": "Digital Rights",
+      "fetched_at": "2026-12-09T18:01:50+00:00"
+    },
+    {
+      "id": "123b4bcce867689de86470e30230a7770f8ee8d10279e17039caa36438120755",
+      "headline": "EFF and 11 Civil Society Groups Urge Government to Protect Transparency as UK Launches \u201cBritish FBI\u201d",
+      "publisher": "Electronic Frontier Foundation",
+      "url": "https://www.eff.org/deeplinks/2026/12/eff-and-11-civil-society-groups-urge-government-protect-transparency-uk-launches",
+      "published_at": "2026-12-09T16:36:19+00:00",
+      "category": "Digital Rights",
+      "fetched_at": "2026-12-09T18:01:50+00:00"
+    },
+    {
       "id": "f8c1a69d3099d625ff069fb2c2feaf36d6e7533e4bc92d3d513fd7fec8f7b7c9",
       "headline": "Keeping the Public in the Dark? There\u2019s an Award for That.",
       "publisher": "Electronic Frontier Foundation",
