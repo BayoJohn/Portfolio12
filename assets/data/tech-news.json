@@ -2,6 +2,33 @@
   "version": 1,
   "stories": [
     {
+      "id": "d8e1ccb885dbb61f52ee8126ff10a0fd6c1cf671fc93dcf23379493533479b6d",
+      "headline": "Unofficial \u201cRecomps\u201d of Grand Theft Auto 6 Spotlight the Need For Stronger User Rights",
+      "publisher": "Electronic Frontier Foundation",
+      "url": "https://www.eff.org/deeplinks/2026/12/unofficial-recomps-grand-theft-auto-6-spotlight-need-stronger-user-rights",
+      "published_at": "2026-12-10T23:15:22+00:00",
+      "category": "Digital Rights",
+      "fetched_at": "2026-12-11T05:58:31+00:00"
+    },
+    {
+      "id": "85bac353a14572db9e0ecd52a5351609a6751cdb025ebf094d5bd49a12c31d7e",
+      "headline": "EFF Fights for the Right to Post Repair Guides Online",
+      "publisher": "Electronic Frontier Foundation",
+      "url": "https://www.eff.org/deeplinks/2026/12/eff-fights-right-post-repair-guides-online",
+      "published_at": "2026-12-10T21:48:27+00:00",
+      "category": "Digital Rights",
+      "fetched_at": "2026-12-11T05:58:31+00:00"
+    },
+    {
+      "id": "fcef7982ecac994cfba39fc56a0bc69c0c98c5bdb406917abc4c98a9598dbb0c",
+      "headline": "Congress Can Learn Lessons From a Video Privacy Law Passed in the 1980s",
+      "publisher": "Electronic Frontier Foundation",
+      "url": "https://www.eff.org/deeplinks/2026/12/congress-can-learn-lessons-video-privacy-law-passed-1980s",
+      "published_at": "2026-12-10T21:45:25+00:00",
+      "category": "Digital Rights",
+      "fetched_at": "2026-12-11T05:58:31+00:00"
+    },
+    {
       "id": "a0f85e30a19ae78219c2a1a83e44c7d817da330d102cf857872734b6de382eba",
       "headline": "Congress Can Take Action Now To Restore Strong Patent Reviews",
       "publisher": "Electronic Frontier Foundation",
