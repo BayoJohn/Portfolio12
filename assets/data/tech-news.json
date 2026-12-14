@@ -2,6 +2,33 @@
   "version": 1,
   "stories": [
     {
+      "id": "b75fbd32422c8e592d6af5212cd665967c9f95579d99c45087d2480a7fb2f216",
+      "headline": "EFF Launches Tool to Help People Take Control of AI",
+      "publisher": "Electronic Frontier Foundation",
+      "url": "https://www.eff.org/press/releases/eff-launches-tool-help-people-take-control-ai",
+      "published_at": "2026-12-14T17:00:31+00:00",
+      "category": "Digital Rights",
+      "fetched_at": "2026-12-14T21:10:33+00:00"
+    },
+    {
+      "id": "6d9f41dc484a7efa0a177cc3f3f3a2c651e7db2b391eaefbd6cc9a9dc33048cb",
+      "headline": "Just the Links: Giving You Control Over AI Overviews",
+      "publisher": "Electronic Frontier Foundation",
+      "url": "https://www.eff.org/deeplinks/2026/12/just-links-giving-you-control-over-ai-overviews",
+      "published_at": "2026-12-14T17:00:00+00:00",
+      "category": "Artificial Intelligence",
+      "fetched_at": "2026-12-14T21:10:33+00:00"
+    },
+    {
+      "id": "7dacf9e58e245f7024063c22296d80248ee1ac6f2924bb509687efd70f3e50d7",
+      "headline": "Who's Watching AI? We Are. Tell Your AI: We Say Hi.",
+      "publisher": "Electronic Frontier Foundation",
+      "url": "https://www.eff.org/deeplinks/2026/12/tell-your-ai-we-say-hi",
+      "published_at": "2026-12-11T20:27:49+00:00",
+      "category": "Artificial Intelligence",
+      "fetched_at": "2026-12-14T21:10:33+00:00"
+    },
+    {
       "id": "1ff6a88dc83ff432b8a35270b700cb2ad65d7b1aa504910f391fad7f96e2bde0",
       "headline": "Certbot 5.11.0, Out Now, Strengthens the Web\u2019s Encryption",
       "publisher": "Electronic Frontier Foundation",
@@ -189,24 +216,6 @@
       "published_at": "2026-12-01T08:07:05+00:00",
       "category": "Digital Rights",
       "fetched_at": "2026-12-01T22:50:29+00:00"
-    },
-    {
-      "id": "a7c8ac23aab7e1f7017e27d048878b8f96c2dfbc9a1d8c5097c9e170c4c7f284",
-      "headline": "Four Things a Bill Prohibiting Weaponized Police Drones and Robots Must Do",
-      "publisher": "Electronic Frontier Foundation",
-      "url": "https://www.eff.org/deeplinks/2026/11/four-things-bill-prohibiting-weaponized-police-drones-and-robots-must-do",
-      "published_at": "2026-11-30T18:20:25+00:00",
-      "category": "Digital Rights",
-      "fetched_at": "2026-12-01T02:35:34+00:00"
-    },
-    {
-      "id": "180cb84290ffbc8dc9a94646018a0e361190d3e7f616c06a1089a3550c02423e",
-      "headline": "So You\u2019ve Heard About Flock. Now What? \ud83e\udd14",
-      "publisher": "Electronic Frontier Foundation",
-      "url": "https://www.eff.org/deeplinks/2026/11/so-youve-heard-about-flock-now-what",
-      "published_at": "2026-11-30T18:19:13+00:00",
-      "category": "Digital Rights",
-      "fetched_at": "2026-12-01T02:35:34+00:00"
     }
   ]
 }
