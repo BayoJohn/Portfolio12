@@ -2,6 +2,15 @@
   "version": 1,
   "stories": [
     {
+      "id": "c6ebcb886461a03c649d17d8f9f2c9cafafec66b75a0cfc58ec64c5e35cea6b5",
+      "headline": "Why Did the Cop Search the Flock ALPR Data? \"Because.\"",
+      "publisher": "Electronic Frontier Foundation",
+      "url": "https://www.eff.org/deeplinks/2026/12/why-did-cop-search-flock-alpr-data-because",
+      "published_at": "2026-12-14T22:01:02+00:00",
+      "category": "Digital Rights",
+      "fetched_at": "2026-12-15T19:39:57+00:00"
+    },
+    {
       "id": "b75fbd32422c8e592d6af5212cd665967c9f95579d99c45087d2480a7fb2f216",
       "headline": "EFF Launches Tool to Help People Take Control of AI",
       "publisher": "Electronic Frontier Foundation",
@@ -196,24 +205,6 @@
       "publisher": "Electronic Frontier Foundation",
       "url": "https://www.eff.org/deeplinks/2026/12/new-tactic-copyright-trolls-emerges",
       "published_at": "2026-12-01T20:39:48+00:00",
-      "category": "Digital Rights",
-      "fetched_at": "2026-12-01T22:50:29+00:00"
-    },
-    {
-      "id": "b237ab28f18e9f3fd0ab6bb30f324bf738a12646b3cf92a2f86852ad4d87b9b1",
-      "headline": "Privacy's Defenders Podcast: Privacy's Relay Race",
-      "publisher": "Electronic Frontier Foundation",
-      "url": "https://www.eff.org/deeplinks/2026/11/privacys-defenders-podcast-privacys-relay-race",
-      "published_at": "2026-12-01T16:00:36+00:00",
-      "category": "Digital Rights",
-      "fetched_at": "2026-12-01T22:50:29+00:00"
-    },
-    {
-      "id": "9be2c0095135cf8378ccb69d6776e410596bbbb3a5f91c68899340dee35c14c8",
-      "headline": "\ud83d\udd0c Get Amped\u26a1 Your Donation Gets a Free Match!",
-      "publisher": "Electronic Frontier Foundation",
-      "url": "https://www.eff.org/deeplinks/2026/11/get-amped-your-donation-gets-free-match",
-      "published_at": "2026-12-01T08:07:05+00:00",
       "category": "Digital Rights",
       "fetched_at": "2026-12-01T22:50:29+00:00"
     }
