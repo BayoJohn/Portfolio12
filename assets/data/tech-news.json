@@ -2,6 +2,15 @@
   "version": 1,
   "stories": [
     {
+      "id": "7157a238cebf92b79359e83817d66c3d00555fb11e24e5feece1fdaa5e57fe16",
+      "headline": "Brazil Passes Crucial Law Stepping Up Digital Competition",
+      "publisher": "Electronic Frontier Foundation",
+      "url": "https://www.eff.org/deeplinks/2026/12/brazil-passes-crucial-law-stepping-digital-competition",
+      "published_at": "2026-12-17T14:36:13+00:00",
+      "category": "Digital Rights",
+      "fetched_at": "2026-12-17T15:12:09+00:00"
+    },
+    {
       "id": "d1db76e18cf27e873ca14e77a1169a911d42035bb98b5c5ac75a7a6fc0349bfe",
       "headline": "Cryptography Research Ban from OpenAI and Anthropic Doesn\u2019t Make Us Safer",
       "publisher": "Electronic Frontier Foundation",
