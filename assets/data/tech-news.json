@@ -11,6 +11,15 @@
       "fetched_at": "2026-12-17T15:12:09+00:00"
     },
     {
+      "id": "6fcecaf59eff44d564cb6bbcd9f2e4c414f9711ccf41276fc6af2dbcb6212916",
+      "headline": "California\u2019s Incarcerated Youth Need Access to Technology as Law Requires",
+      "publisher": "Electronic Frontier Foundation",
+      "url": "https://www.eff.org/press/releases/californias-incarcerated-youth-need-access-technology-law-requires",
+      "published_at": "2026-12-17T08:00:00+00:00",
+      "category": "Digital Rights",
+      "fetched_at": "2026-12-17T20:38:55+00:00"
+    },
+    {
       "id": "d1db76e18cf27e873ca14e77a1169a911d42035bb98b5c5ac75a7a6fc0349bfe",
       "headline": "Cryptography Research Ban from OpenAI and Anthropic Doesn\u2019t Make Us Safer",
       "publisher": "Electronic Frontier Foundation",
@@ -198,24 +207,6 @@
       "published_at": "2026-12-04T13:00:31+00:00",
       "category": "Artificial Intelligence",
       "fetched_at": "2026-12-04T13:54:55+00:00"
-    },
-    {
-      "id": "0ca12c44956e712449250b42bf47af0c78b86bf82021197fd9f28321f28e7d18",
-      "headline": "What This Week's Cryptography News Means for You",
-      "publisher": "Electronic Frontier Foundation",
-      "url": "https://www.eff.org/deeplinks/2026/12/what-weeks-cryptography-news-means-you",
-      "published_at": "2026-12-03T20:38:31+00:00",
-      "category": "Digital Rights",
-      "fetched_at": "2026-12-04T01:13:43+00:00"
-    },
-    {
-      "id": "23a0f2849af89340176cc6638ac829a06d3e9052c30d761afe2dfb410e133645",
-      "headline": "The Justice Department Is Helping Patent Owners Dodge Antitrust Scrutiny",
-      "publisher": "Electronic Frontier Foundation",
-      "url": "https://www.eff.org/deeplinks/2026/12/justice-department-helping-patent-owners-dodge-antitrust-scrutiny",
-      "published_at": "2026-12-03T20:30:16+00:00",
-      "category": "Digital Rights",
-      "fetched_at": "2026-12-04T01:13:43+00:00"
     }
   ]
 }
