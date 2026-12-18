@@ -198,24 +198,6 @@
       "published_at": "2026-12-04T23:38:28+00:00",
       "category": "Cybersecurity",
       "fetched_at": "2026-12-05T08:01:57+00:00"
-    },
-    {
-      "id": "60f040632b5c40a4319c58b70997ce17b5d379ec262a13f98c4434415c1b2686",
-      "headline": "NASA Volunteers Tracked Artemis II, Could Help Future Missions",
-      "publisher": "NASA",
-      "url": "https://www.nasa.gov/technology/space-comms/nasa-volunteers-tracked-artemis-ii-could-help-future-missions/",
-      "published_at": "2026-12-04T15:01:22+00:00",
-      "category": "Space Technology",
-      "fetched_at": "2026-12-04T23:20:42+00:00"
-    },
-    {
-      "id": "415bfa91beb350a87f42676bae57eb84268610973e564cb1ec179233cb567b21",
-      "headline": "EFF's Reflections from MozFest 2026",
-      "publisher": "Electronic Frontier Foundation",
-      "url": "https://www.eff.org/deeplinks/2026/12/effs-reflections-mozfest-2026",
-      "published_at": "2026-12-04T13:00:31+00:00",
-      "category": "Artificial Intelligence",
-      "fetched_at": "2026-12-04T13:54:55+00:00"
     }
   ]
 }
