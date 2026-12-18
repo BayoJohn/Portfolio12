@@ -2,6 +2,42 @@
   "version": 1,
   "stories": [
     {
+      "id": "41615dd67f541271c66163821b6f475a7849cf9ee0f43ee4898bee4da028819f",
+      "headline": "NASA-Supported Mission to Test Cryogenic Propellant Technologies",
+      "publisher": "NASA",
+      "url": "https://www.nasa.gov/directorates/rtmd/nasa-supported-mission-to-test-cryogenic-propellant-technologies/",
+      "published_at": "2026-12-18T20:21:49+00:00",
+      "category": "Space Technology",
+      "fetched_at": "2026-12-18T20:37:15+00:00"
+    },
+    {
+      "id": "c0cc5ee2b84c1802e0634f3337d2d447a0e0463c6409d5e2a2ca799e302b28cd",
+      "headline": "The Copyright Office Belongs in a Library, Not in the President\u2019s Hands",
+      "publisher": "Electronic Frontier Foundation",
+      "url": "https://www.eff.org/deeplinks/2026/12/copyright-office-belongs-library-not-presidents-hands",
+      "published_at": "2026-12-18T20:11:08+00:00",
+      "category": "Digital Rights",
+      "fetched_at": "2026-12-18T20:37:15+00:00"
+    },
+    {
+      "id": "2122d2432c7061ac00abff5d996c8cf0bcb49036265f1ba6bd2ff81888e4d340",
+      "headline": "Reclaiming Control: We\u2019ve Launched a Zine!",
+      "publisher": "Electronic Frontier Foundation",
+      "url": "https://www.eff.org/deeplinks/2026/12/reclaiming-control-weve-launched-zine",
+      "published_at": "2026-12-18T16:46:21+00:00",
+      "category": "Digital Rights",
+      "fetched_at": "2026-12-18T20:37:15+00:00"
+    },
+    {
+      "id": "9717ac60c90aff682642221ba3de4ba526d568d417eedad479412c7b21047e34",
+      "headline": "NASA Announces New Awards for 11 Innovative Aerospace Concepts",
+      "publisher": "NASA",
+      "url": "https://www.nasa.gov/directorates/stmd/niac/nasa-announces-new-awards-for-11-innovative-aerospace-concepts/",
+      "published_at": "2026-12-18T15:42:24+00:00",
+      "category": "Space Technology",
+      "fetched_at": "2026-12-18T20:37:15+00:00"
+    },
+    {
       "id": "93f0ccbfe7096002f231157625f0c3feedee7ee7a1e2ff3fac53a2d3ce8a252b",
       "headline": "Google, Don\u2019t Stop with Schools. Give Everyone a Choice Over AI in Search.",
       "publisher": "Electronic Frontier Foundation",
