@@ -2,6 +2,15 @@
   "version": 1,
   "stories": [
     {
+      "id": "a5249eb2b24cc6ce143a9b21cf07817eeca1fd31a972c90af51b7943f69c391a",
+      "headline": "Victory! New York Governor Vetoes Threat to the Open Web",
+      "publisher": "Electronic Frontier Foundation",
+      "url": "https://www.eff.org/deeplinks/2026/12/victory-ny-gov-hochul-vetoes-threat-open-web",
+      "published_at": "2026-12-21T18:54:10+00:00",
+      "category": "Digital Rights",
+      "fetched_at": "2026-12-22T02:12:52+00:00"
+    },
+    {
       "id": "41615dd67f541271c66163821b6f475a7849cf9ee0f43ee4898bee4da028819f",
       "headline": "NASA-Supported Mission to Test Cryogenic Propellant Technologies",
       "publisher": "NASA",
@@ -196,15 +205,6 @@
       "publisher": "Electronic Frontier Foundation",
       "url": "https://www.eff.org/deeplinks/2026/12/eff-supreme-court-apple-cant-evade-court-orders-meant-protect-competition",
       "published_at": "2026-12-08T02:58:45+00:00",
-      "category": "Digital Rights",
-      "fetched_at": "2026-12-08T02:18:07+00:00"
-    },
-    {
-      "id": "40bcda76fce494bdaf0fba9a3242b386beb35188a76a2493bedb78e7e3ca5104",
-      "headline": "Apps for Detecting Hidden Cameras Generally Don't Work, EFF Report Finds",
-      "publisher": "Electronic Frontier Foundation",
-      "url": "https://www.eff.org/press/releases/apps-detecting-hidden-cameras-generally-dont-work-eff-report-finds",
-      "published_at": "2026-12-07T20:00:33+00:00",
       "category": "Digital Rights",
       "fetched_at": "2026-12-08T02:18:07+00:00"
     }
