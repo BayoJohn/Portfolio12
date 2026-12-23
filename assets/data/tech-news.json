@@ -2,6 +2,24 @@
   "version": 1,
   "stories": [
     {
+      "id": "b033e40e35f2d487584f10863b5c78a99c05c0997349a9f25dca4b30e23828bc",
+      "headline": "Meeting the Moment: A Secure Internet Is a Free Internet",
+      "publisher": "Electronic Frontier Foundation",
+      "url": "https://www.eff.org/deeplinks/2026/12/meeting-moment-secure-internet-free-internet",
+      "published_at": "2026-12-23T17:50:27+00:00",
+      "category": "Cybersecurity",
+      "fetched_at": "2026-12-23T19:08:32+00:00"
+    },
+    {
+      "id": "da9200b1a35b0b978272e47f87ab9b4ec7be873cf1e3a60bdb46865c50dc5162",
+      "headline": "\ud83d\udc31 No AI Overview, Just the Links, Please | EFFector 38.23",
+      "publisher": "Electronic Frontier Foundation",
+      "url": "https://www.eff.org/deeplinks/2026/12/no-ai-overview-just-links-please-effector-3823",
+      "published_at": "2026-12-23T16:12:15+00:00",
+      "category": "Digital Rights",
+      "fetched_at": "2026-12-23T19:08:32+00:00"
+    },
+    {
       "id": "fd0d7cd891ae9559fb8cea6b4180391c940242149509d0e29ca1308e2d6563b6",
       "headline": "EFF to 8th Circuit: South Dakota Law Criminalizing Online Abortion Speech is Unlawful and Unconstitutional",
       "publisher": "Electronic Frontier Foundation",
@@ -189,33 +207,6 @@
       "published_at": "2026-12-10T21:45:25+00:00",
       "category": "Digital Rights",
       "fetched_at": "2026-12-11T05:58:31+00:00"
-    },
-    {
-      "id": "a0f85e30a19ae78219c2a1a83e44c7d817da330d102cf857872734b6de382eba",
-      "headline": "Congress Can Take Action Now To Restore Strong Patent Reviews",
-      "publisher": "Electronic Frontier Foundation",
-      "url": "https://www.eff.org/deeplinks/2026/12/congress-can-take-action-now-restore-strong-patent-reviews",
-      "published_at": "2026-12-09T18:01:09+00:00",
-      "category": "Digital Rights",
-      "fetched_at": "2026-12-09T18:01:50+00:00"
-    },
-    {
-      "id": "81df9af1c51815d73eb6426f2a6c8cfce78b26692b4295172c98efdb68d984b5",
-      "headline": "\ud83d\udd1e New Year, New Age Gates | EFFector 38.22",
-      "publisher": "Electronic Frontier Foundation",
-      "url": "https://www.eff.org/deeplinks/2026/12/new-year-new-age-gates-effector-3822",
-      "published_at": "2026-12-09T17:02:25+00:00",
-      "category": "Digital Rights",
-      "fetched_at": "2026-12-09T18:01:50+00:00"
-    },
-    {
-      "id": "123b4bcce867689de86470e30230a7770f8ee8d10279e17039caa36438120755",
-      "headline": "EFF and 11 Civil Society Groups Urge Government to Protect Transparency as UK Launches \u201cBritish FBI\u201d",
-      "publisher": "Electronic Frontier Foundation",
-      "url": "https://www.eff.org/deeplinks/2026/12/eff-and-11-civil-society-groups-urge-government-protect-transparency-uk-launches",
-      "published_at": "2026-12-09T16:36:19+00:00",
-      "category": "Digital Rights",
-      "fetched_at": "2026-12-09T18:01:50+00:00"
     }
   ]
 }
