@@ -2,6 +2,24 @@
   "version": 1,
   "stories": [
     {
+      "id": "fd0d7cd891ae9559fb8cea6b4180391c940242149509d0e29ca1308e2d6563b6",
+      "headline": "EFF to 8th Circuit: South Dakota Law Criminalizing Online Abortion Speech is Unlawful and Unconstitutional",
+      "publisher": "Electronic Frontier Foundation",
+      "url": "https://www.eff.org/deeplinks/2026/12/eff-8th-circuit-south-dakota-law-criminalizing-online-abortion-speech-unlawful-and",
+      "published_at": "2026-12-22T22:04:26+00:00",
+      "category": "Digital Rights",
+      "fetched_at": "2026-12-23T00:34:10+00:00"
+    },
+    {
+      "id": "c46ed0472fe11deeab7e7db9fa9064840769f330799fd2ed3d9e645dfca69170",
+      "headline": "Section 702: Reauthorized But Still Needs a Warrant Requirement",
+      "publisher": "Electronic Frontier Foundation",
+      "url": "https://www.eff.org/deeplinks/2026/12/section-702-reauthorized-still-needs-warrant-requirement",
+      "published_at": "2026-12-22T21:32:12+00:00",
+      "category": "Digital Rights",
+      "fetched_at": "2026-12-23T00:34:10+00:00"
+    },
+    {
       "id": "162e1384e5214a3c21c8f64f347777f548241a0241a4ec2b027dd7091481e867",
       "headline": "In This Challenge, We All Win",
       "publisher": "Electronic Frontier Foundation",
@@ -198,15 +216,6 @@
       "published_at": "2026-12-09T16:36:19+00:00",
       "category": "Digital Rights",
       "fetched_at": "2026-12-09T18:01:50+00:00"
-    },
-    {
-      "id": "f8c1a69d3099d625ff069fb2c2feaf36d6e7533e4bc92d3d513fd7fec8f7b7c9",
-      "headline": "Keeping the Public in the Dark? There\u2019s an Award for That.",
-      "publisher": "Electronic Frontier Foundation",
-      "url": "https://www.eff.org/deeplinks/2026/12/keeping-public-dark-theres-award",
-      "published_at": "2026-12-08T20:22:30+00:00",
-      "category": "Digital Rights",
-      "fetched_at": "2026-12-09T01:56:27+00:00"
     }
   ]
 }
