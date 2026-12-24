@@ -2,6 +2,15 @@
   "version": 1,
   "stories": [
     {
+      "id": "bd5ab163f79ca962b705f293fab8d15441c8660caa1ab7689e970412f4a5c55e",
+      "headline": "Meeting the Moment: Standing Up to Online Intimidation",
+      "publisher": "Electronic Frontier Foundation",
+      "url": "https://www.eff.org/deeplinks/2026/12/meeting-moment-standing-online-intimidation",
+      "published_at": "2026-12-24T17:16:02+00:00",
+      "category": "Digital Rights",
+      "fetched_at": "2026-12-24T18:56:18+00:00"
+    },
+    {
       "id": "b033e40e35f2d487584f10863b5c78a99c05c0997349a9f25dca4b30e23828bc",
       "headline": "Meeting the Moment: A Secure Internet Is a Free Internet",
       "publisher": "Electronic Frontier Foundation",
