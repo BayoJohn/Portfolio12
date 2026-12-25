@@ -2,6 +2,15 @@
   "version": 1,
   "stories": [
     {
+      "id": "b6b5017ff9b8e0dd2745d6a6eb03130a5e4aec3274b5faf7d0058bb0a6d4842e",
+      "headline": "Meeting the Moment: A Global Fight for a Free Internet",
+      "publisher": "Electronic Frontier Foundation",
+      "url": "https://www.eff.org/deeplinks/2026/12/meeting-moment-global-fight-free-internet",
+      "published_at": "2026-12-25T17:01:59+00:00",
+      "category": "Digital Rights",
+      "fetched_at": "2026-12-25T21:22:42+00:00"
+    },
+    {
       "id": "bd5ab163f79ca962b705f293fab8d15441c8660caa1ab7689e970412f4a5c55e",
       "headline": "Meeting the Moment: Standing Up to Online Intimidation",
       "publisher": "Electronic Frontier Foundation",
@@ -162,33 +171,6 @@
       "published_at": "2026-12-14T17:00:00+00:00",
       "category": "Artificial Intelligence",
       "fetched_at": "2026-12-14T21:10:33+00:00"
-    },
-    {
-      "id": "7dacf9e58e245f7024063c22296d80248ee1ac6f2924bb509687efd70f3e50d7",
-      "headline": "Who's Watching AI? We Are. Tell Your AI: We Say Hi.",
-      "publisher": "Electronic Frontier Foundation",
-      "url": "https://www.eff.org/deeplinks/2026/12/tell-your-ai-we-say-hi",
-      "published_at": "2026-12-11T20:27:49+00:00",
-      "category": "Artificial Intelligence",
-      "fetched_at": "2026-12-14T21:10:33+00:00"
-    },
-    {
-      "id": "1ff6a88dc83ff432b8a35270b700cb2ad65d7b1aa504910f391fad7f96e2bde0",
-      "headline": "Certbot 5.11.0, Out Now, Strengthens the Web\u2019s Encryption",
-      "publisher": "Electronic Frontier Foundation",
-      "url": "https://www.eff.org/deeplinks/2026/12/certbot-5110-out-now-strengthens-webs-encryption",
-      "published_at": "2026-12-11T20:12:41+00:00",
-      "category": "Cybersecurity",
-      "fetched_at": "2026-12-12T01:38:46+00:00"
-    },
-    {
-      "id": "2a149c1476429e6a191b3d26d99f56ec0ef51f7c5cdafcd8ebc38c26494ebb4b",
-      "headline": "The U.S. Combined Federal Campaign Is Back",
-      "publisher": "Electronic Frontier Foundation",
-      "url": "https://www.eff.org/deeplinks/2026/12/cfc-back-year",
-      "published_at": "2026-12-11T17:23:06+00:00",
-      "category": "Digital Rights",
-      "fetched_at": "2026-12-12T01:38:46+00:00"
     }
   ]
 }
