@@ -2,6 +2,15 @@
   "version": 1,
   "stories": [
     {
+      "id": "869d1bab4e6a51e0cabc10319936cb891b6affb08f4a09b4f783415acb60c706",
+      "headline": "Meeting the Moment: Reclaiming Control of Your Data",
+      "publisher": "Electronic Frontier Foundation",
+      "url": "https://www.eff.org/deeplinks/2026/12/meeting-moment-consumer-privacy",
+      "published_at": "2026-12-26T13:46:05+00:00",
+      "category": "Digital Rights",
+      "fetched_at": "2026-12-26T14:58:24+00:00"
+    },
+    {
       "id": "b6b5017ff9b8e0dd2745d6a6eb03130a5e4aec3274b5faf7d0058bb0a6d4842e",
       "headline": "Meeting the Moment: A Global Fight for a Free Internet",
       "publisher": "Electronic Frontier Foundation",
