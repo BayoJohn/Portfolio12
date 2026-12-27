@@ -2,6 +2,15 @@
   "version": 1,
   "stories": [
     {
+      "id": "cca7f48b9f60f7b2499169094f312334165c87e5dda363e23502a3fd34ea6397",
+      "headline": "Meeting the Moment: Building a Future Without Mass Surveillance",
+      "publisher": "Electronic Frontier Foundation",
+      "url": "https://www.eff.org/deeplinks/2026/12/meeting-moment-building-future-without-mass-surveillance",
+      "published_at": "2026-12-27T11:48:05+00:00",
+      "category": "Artificial Intelligence",
+      "fetched_at": "2026-12-27T15:27:43+00:00"
+    },
+    {
       "id": "869d1bab4e6a51e0cabc10319936cb891b6affb08f4a09b4f783415acb60c706",
       "headline": "Meeting the Moment: Reclaiming Control of Your Data",
       "publisher": "Electronic Frontier Foundation",
