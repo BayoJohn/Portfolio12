@@ -2,6 +2,15 @@
   "version": 1,
   "stories": [
     {
+      "id": "8ee7cf23e0984cf1a8fc1eda0aeef18f6dd89c51b3b64377e048f62a1a321f1b",
+      "headline": "Meeting the Moment: Building a Future Where Artificial Intelligence Serves All of Us",
+      "publisher": "Electronic Frontier Foundation",
+      "url": "https://www.eff.org/deeplinks/2026/12/meeting-moment-building-future-where-artificial-intelligence-serves-all-us",
+      "published_at": "2026-12-28T17:31:10+00:00",
+      "category": "Digital Rights",
+      "fetched_at": "2026-12-28T19:13:52+00:00"
+    },
+    {
       "id": "cca7f48b9f60f7b2499169094f312334165c87e5dda363e23502a3fd34ea6397",
       "headline": "Meeting the Moment: Building a Future Without Mass Surveillance",
       "publisher": "Electronic Frontier Foundation",
@@ -171,24 +180,6 @@
       "published_at": "2026-12-14T22:01:02+00:00",
       "category": "Digital Rights",
       "fetched_at": "2026-12-15T19:39:57+00:00"
-    },
-    {
-      "id": "b75fbd32422c8e592d6af5212cd665967c9f95579d99c45087d2480a7fb2f216",
-      "headline": "EFF Launches Tool to Help People Take Control of AI",
-      "publisher": "Electronic Frontier Foundation",
-      "url": "https://www.eff.org/press/releases/eff-launches-tool-help-people-take-control-ai",
-      "published_at": "2026-12-14T17:00:31+00:00",
-      "category": "Digital Rights",
-      "fetched_at": "2026-12-14T21:10:33+00:00"
-    },
-    {
-      "id": "6d9f41dc484a7efa0a177cc3f3f3a2c651e7db2b391eaefbd6cc9a9dc33048cb",
-      "headline": "Just the Links: Giving You Control Over AI Overviews",
-      "publisher": "Electronic Frontier Foundation",
-      "url": "https://www.eff.org/deeplinks/2026/12/just-links-giving-you-control-over-ai-overviews",
-      "published_at": "2026-12-14T17:00:00+00:00",
-      "category": "Artificial Intelligence",
-      "fetched_at": "2026-12-14T21:10:33+00:00"
     }
   ]
 }
