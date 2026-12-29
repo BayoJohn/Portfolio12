@@ -2,6 +2,24 @@
   "version": 1,
   "stories": [
     {
+      "id": "073b1ccbf8b1a7d500ff724546d54839d52f371fdfd992a951c3fc6865df984d",
+      "headline": "Meeting the Moment: A Better Internet, Not a Smaller One",
+      "publisher": "Electronic Frontier Foundation",
+      "url": "https://www.eff.org/deeplinks/2026/12/meeting-moment-better-internet-not-smaller-one",
+      "published_at": "2026-12-29T17:27:16+00:00",
+      "category": "Digital Rights",
+      "fetched_at": "2026-12-29T22:16:17+00:00"
+    },
+    {
+      "id": "7eaa0083326ceb583f183aa1adab85e40faf5f76ee4765b93dc588d84e96c867",
+      "headline": "Meeting the Moment: How EFF Defended The Right To Speak Out Online",
+      "publisher": "Electronic Frontier Foundation",
+      "url": "https://www.eff.org/deeplinks/2026/12/meeting-moment-how-eff-defended-right-speak-out-online",
+      "published_at": "2026-12-29T17:26:53+00:00",
+      "category": "Digital Rights",
+      "fetched_at": "2026-12-29T22:16:17+00:00"
+    },
+    {
       "id": "8ee7cf23e0984cf1a8fc1eda0aeef18f6dd89c51b3b64377e048f62a1a321f1b",
       "headline": "Meeting the Moment: Building a Future Where Artificial Intelligence Serves All of Us",
       "publisher": "Electronic Frontier Foundation",
