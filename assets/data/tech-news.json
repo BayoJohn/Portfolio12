@@ -2,6 +2,15 @@
   "version": 1,
   "stories": [
     {
+      "id": "43946783f083c90e85a4685fcf5a7f79a0bf66e6b4f09e4a877390bf48e7260a",
+      "headline": "Meeting the Moment and Building the Future in 2027",
+      "publisher": "Electronic Frontier Foundation",
+      "url": "https://www.eff.org/deeplinks/2026/12/meeting-moment-and-building-future-2027",
+      "published_at": "2026-12-30T16:52:49+00:00",
+      "category": "Artificial Intelligence",
+      "fetched_at": "2026-12-30T17:54:11+00:00"
+    },
+    {
       "id": "073b1ccbf8b1a7d500ff724546d54839d52f371fdfd992a951c3fc6865df984d",
       "headline": "Meeting the Moment: A Better Internet, Not a Smaller One",
       "publisher": "Electronic Frontier Foundation",
