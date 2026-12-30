@@ -189,15 +189,6 @@
       "published_at": "2026-12-17T08:00:00+00:00",
       "category": "Digital Rights",
       "fetched_at": "2026-12-17T20:38:55+00:00"
-    },
-    {
-      "id": "d1db76e18cf27e873ca14e77a1169a911d42035bb98b5c5ac75a7a6fc0349bfe",
-      "headline": "Cryptography Research Ban from OpenAI and Anthropic Doesn\u2019t Make Us Safer",
-      "publisher": "Electronic Frontier Foundation",
-      "url": "https://www.eff.org/deeplinks/2026/12/cryptography-research-ban-openai-and-anthropic-doesnt-make-us-safer",
-      "published_at": "2026-12-16T20:20:49+00:00",
-      "category": "Artificial Intelligence",
-      "fetched_at": "2026-12-16T21:14:24+00:00"
     }
   ]
 }
